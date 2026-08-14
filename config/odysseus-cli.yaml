@@ -1,0 +1,316 @@
+# Description: Configuration file for odysseus-cli
+
+# target is the address of the odysseus server.
+# If host and port are not specified, the target will be used.
+target: 127.0.0.1:7070
+
+# timeout is the timeout for request.
+# If you are doing request, you can set it to 1s or 200ms.
+# If you are debugging, you can set it to 10m or 1h.
+timeout: 10m
+
+# request is the request body for odysseus server.
+# See: https://git.in.zhihu.com/one-rpc-go/grpc-zplus-odysseus
+request:
+  memberId: 1456372394
+  requestID: 52b7f7a2-5f92-49a3-aae1-b96fdd2207c5
+  platform: 4
+  userIp: 2409:896d:603:3e5c:947:7dfb:84ca:a5b3
+  userAgent: Mozilla/5.0 (Linux; U; Android 0.5; en-us) AppleWebKit/522+ (KHTML, like Gecko) Safari/420.3
+  zone: 9
+  source: 6
+  area: 530100
+  liveArea: 530100
+  header:
+    x-suger: TUFDPTAyOjAwOjAwOjAwOjAwOjAwO09BSUQ9NGI5NzU4NmYwZDgxYThjOWJlYjE1ZjYwZjdiMTk3NDE4Mjk0ODkyYmUyZDE4NGNhNzQwMmI4NTY5ZjNjZDljZjtBTkRST0lEX0lEPTQ3N2JjYzc5ZTg5YTg2YWM=
+    x-za-request-id: 17124dae-03fd-489b-907e-a52ed236e12d
+    zlOdyssey: 0
+  currency: {}
+  gender: 1
+  age: 5
+  userIndustryIds:
+    - 100010004
+    - 100010005
+    - 100010008
+    - 100010009
+    - 100010010
+    - 100010011
+    - 100010012
+    - 100010015
+    - 100010016
+    - 100010017
+    - 100010018
+    - 100010021
+    - 100010022
+    - 100010023
+    - 100010024
+    - 100010025
+    - 100010026
+    - 100010029
+    - 100010030
+    - 100010031
+    - 100010032
+    - 100010033
+    - 100010034
+    - 100010037
+    - 100010038
+    - 100010039
+    - 100010040
+    - 100010041
+    - 100010042
+    - 100010043
+    - 100010044
+    - 100010047
+    - 100010048
+    - 100010049
+    - 100010050
+    - 100010051
+    - 100010052
+    - 100010053
+    - 100010054
+    - 100010055
+    - 100010058
+    - 100010059
+    - 100010060
+    - 100010061
+    - 100010062
+    - 100010063
+    - 100010065
+    - 100010066
+    - 100010069
+    - 100010070
+    - 100010071
+    - 100010072
+    - 100010073
+    - 100010076
+    - 100010077
+    - 100010078
+    - 100010079
+    - 100010080
+    - 100010081
+    - 100010083
+    - 100010084
+    - 100010085
+    - 100010086
+    - 100010088
+    - 100010089
+    - 100010090
+    - 100010091
+    - 100010092
+    - 100010093
+    - 100010094
+    - 100010095
+    - 100010096
+    - 100010098
+    - 100010099
+    - 100010100
+    - 100010101
+    - 100010102
+    - 100010103
+    - 100010104
+    - 100010105
+    - 100010106
+    - 100010108
+    - 100010109
+    - 100010110
+    - 100010111
+    - 100010112
+    - 100010113
+    - 100010114
+    - 100010116
+    - 100010117
+    - 100010118
+    - 100010119
+    - 100010120
+    - 100010121
+    - 100010122
+    - 100010123
+    - 100010124
+    - 100010125
+    - 100010126
+    - 100010127
+    - 100010128
+    - 100010129
+    - 100010130
+    - 100010131
+    - 100010132
+    - 100010133
+    - 100010134
+    - 100010135
+    - 100010136
+    - 100010137
+    - 100010138
+  forbiddenAdvertiserIds:
+    - 22429
+    - 26421
+    - 24944
+    - 26397
+    - 26674
+    - 25801
+    - 30487
+    - 6532
+    - 504095
+    - 504356
+    - 504908
+    - 504915
+    - 504923
+    - 504930
+    - 504328
+    - 504359
+    - 13309
+    - 27725
+    - 34754
+    - 35835
+    - 38915
+    - 502708
+    - 504071
+    - 504119
+    - 504158
+    - 504159
+    - 504258
+    - 504302
+    - 504456
+    - 504486
+    - 42039
+    - 21806
+    - 37785
+    - 503365
+    - 503349
+    - 504108
+    - 504129
+    - 504357
+    - 506054
+    - 506093
+    - 502291
+    - 505585
+    - 506096
+    - 506068
+    - 506066
+    - 506056
+    - 506067
+    - 43011
+    - 40533
+    - 524333
+    - 526504
+    - 521266
+    - 521267
+    - 521268
+    - 534220
+    - 514614
+    - 540485
+    - 535202
+    - 544987
+    - 542765
+    - 550620
+    - 540688
+    - 523990
+    - 556977
+    - 547234
+    - 554626
+    - 559458
+    - 551647
+    - 523376
+    - 559188
+    - 559670
+    - 521609
+    - 553511
+    - 555754
+  transmission:
+    isCost: 1
+    zocaTransmission:
+      uid: 477bcc79e899862a
+      # 必传，实际业务中需要 channel ID。
+      # 1008 是正常渠道
+      # 1348 是需要素材送审渠道
+      channel: 1309
+      device:
+        type: 2
+        os: 2
+        network: 1
+        brand: samsung
+        model: SMS9010
+        operator: 1
+        ip: 2409:896d:603:3e5c:947:7dfb:84ca:a5b3
+      impInfo:
+        - posId: FAD
+      extraInfo:
+        android_id: ""
+        app_package_name: ""
+        bid_type: 2
+        budget_level: 4
+        channel_id: 1309
+        channel_is_cost: 1
+        channel_low_budget: 1 #如果需要召回低预算 填写1/2
+        crowd_package_ids: ""
+        deliver_request_id: 17124dae-03fd-489b-907e-a52ed236e12d
+        discount_boost: 9
+        forbidden_advertiser_ids: 22429,26421,24944,26397,26674,25801,30487,6532,504095,504356,504908,504915,504923,504930,504328,504359,13309,27725,34754,35835,38915,502708,504071,504119,504158,504159,504258,504302,504456,504486,42039,21806,37785,503365,503349,504108,504129,504357,506054,506093,502291,505585,506096,506068,506066,506056,506067,43011,40533,524333,526504,521266,521267,521268,534220,514614,540485,535202,544987,542765,550620,540688,523990,556977,547234,554626,559458,551647,523376,559188,559670,521609,553511,555754
+        forbidden_plugin_relation_ids: ""
+        idfa: ""
+        idfa_md5: ""
+        imei: ""
+        imei_md5: ""
+        latitude: 116.411168
+        longitude: 39.935519
+        mac: 02:00:00:00:00:00
+        need_push_material: 0 # 0: 不需要推送素材送审，1: 需要推送素材送审
+        oaid: "139c130d9801bfec"
+        one_id: 0
+        os_version: 8.1.0
+        plugin_domain_limit: ""
+        posid: FAD
+        prior_recall_tag: 0
+        bid_boost_recall_tag: "3074085"
+        zm_user_id: 0
+      budgetLevel: 4
+      mediaType:
+        - 1
+    bidDiscountFactor: 1
+  contents:
+    # request recall，可用于mock召回
+    # - contentId: 586650696
+    #   contentType: 1
+    #   searchScore: 0.6
+    # - contentId: 592125598
+    #   contentType: 1
+    #   searchScore: 0.00005
+    # - contentId: 229317441
+    #   contentType: 2
+    #   searchScore: 0.0034251341
+    # - contentId: 207805951
+    #   contentType: 2
+    #   searchScore: 0.014253422
+    # - contentId: 588969642
+    #   contentType: 1
+    #   searchScore: 0.00524326546
+    # - contentId: 565866073
+    #   contentType: 1
+    #   searchScore: 0.19121385329
+    # - contentId: 214313187
+    #   contentType: 2
+    #   searchScore: 0.005235233452
+    # - contentId: 551805328
+    #   contentType: 1
+    #   searchScore: 0.02151343452
+    # - contentId: 200337558
+    #   contentType: 1
+    #   searchScore: 0.09412235432
+    # - contentId: 220350633
+    #   contentType: 1
+    #   searchScore: 0.0
+    - contentId: 240405346
+      contentType: 2 # 2文章post 1回答answer
+      dynamicId: 3053877
+    - contentId: 652124507
+      contentType: 1
+      dynamicId: 3050622
+    - contentId: 220969219
+      contentType: 2
+      dynamicId: 3016093
+    - contentId: 239000345
+      contentType: 2
+      dynamicId: 3046253
+    - contentId: 650545048
+      contentType: 1
+      dynamicId: 3053938
+  query: "这是一条测试"

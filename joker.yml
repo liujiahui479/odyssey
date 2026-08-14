@@ -1,0 +1,43 @@
+version: 3.0
+
+build_base_image: bionic/go1.25
+
+envs:
+  GOPROXY: https://goproxy.in.zhihu.com,https://goproxy.cn,direct
+  GOPRIVATE: git.in.zhihu.com
+
+build:
+  - make -j 8
+
+
+
+cache:
+  directories:
+    - /go/pkg/mod
+  
+features:
+  - use-dev-env-all
+
+test:
+  unittest:
+    - go install golang.org/x/tools/cmd/goimports@latest
+    - go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+    - cd $ZAE_APP_ROOT
+    - make lint
+    - make test
+
+  coverage_test:
+    report_fpath: coverage.out
+
+artifacts:
+  targets:
+    - docker
+
+runtime:
+  paths:
+    - /data/apps/$ZAE_APP_NAME/
+    - /go/pkg/mod/git.in.zhihu.com/ad-engine/
+    - /go/pkg/mod/github.com/yanyiwu/
+
+features:
+  - grpc-health-probe

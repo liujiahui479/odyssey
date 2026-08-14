@@ -1,0 +1,109 @@
+# See: https://olegk.dev/go-linters-configuration-the-right-version
+
+# Complete configurations: https://golangci-lint.run/usage/configuration/
+
+run:
+  # Default: 1m
+  timeout: 10m
+
+linters:
+  enable:
+    - asasalint
+    - asciicheck
+    - bidichk
+    - bodyclose
+    - contextcheck
+    # - dupl
+    - depguard
+    - durationcheck
+    - errcheck
+    - errname
+    - errorlint
+    # - copyloopvar
+    - gochecknoglobals
+    - gochecknoinits
+    - gocritic
+    - godot
+    - gofmt
+    - gofumpt
+    - goimports
+    # - gomoddirectives
+    # - gosec
+    - gosimple
+    - govet
+    - ineffassign
+    # - interfacer
+    - misspell
+    - nakedret
+    # - nilerr
+    - nilnil
+    - noctx
+    - nolintlint
+    - prealloc
+    # - predeclared
+    - promlinter
+    - reassign
+    - revive
+    - rowserrcheck
+    - sqlclosecheck
+    - staticcheck
+    - stylecheck
+    # - tagliatelle
+    - tenv
+    - testableexamples
+    - thelper
+    - tparallel
+    - unconvert
+    - unparam
+    - unused
+    - usestdlibvars
+    - wastedassign
+
+linters-settings:
+  errcheck:
+    check-type-assertions: false 
+
+  depguard:
+    rules:
+      log:
+        deny:
+          - pkg: "google.golang.org/appengine/log"
+            desc: Use git.in.zhihu.com/go/base/telemetry/log
+          - pkg: "github.com/prometheus/common/log"
+            desc: Use git.in.zhihu.com/go/base/telemetry/log
+          - pkg: "git.in.zhihu.com/go/box"
+            desc: Use git.in.zhihu.com/go/base
+
+  goimports:
+    local-prefixes: git.in.zhihu.com/commercial/zplus-odyssey
+
+  gosec:
+    excludes:
+      - G404 # Use of weak random number generator (math/rand instead of crypto/rand)
+      - G501 # Blocklisted import crypto/md5: weak cryptographic primitive
+      - G401 #Use of weak cryptographic primitive
+
+  revive:
+    rules:
+      - name: unexported-return
+        disabled: true
+
+output:
+  sort-results: true
+
+issues:
+  exclude-rules:
+    - path: "_test\\.go"
+      linters:
+        - gochecknoglobals
+        - gochecknoinits
+        - init
+    - path: pkg/version/version.go
+      linters:
+        - gochecknoglobals
+    - path: pkg/json
+      linters:
+        - gochecknoglobals
+    - path: pkg/rand/pool.go
+      linters:
+        - gochecknoglobals

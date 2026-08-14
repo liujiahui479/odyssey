@@ -1,0 +1,534 @@
+queryToEmbService:
+  - name: query-to-emb-rpc
+    driver: thrift
+    options:
+      rpc:
+        service: RelService
+        target: bert-encoder-query
+        host: bert-server-mix.jeeves-search.klara-sjhl-isolated-3.pek02.rack.zhihu.com
+        port: 80
+        timeout: 200ms
+
+nlpLocalService:
+  - name: nlp-local-service
+    driver: local
+
+zrecallService:
+  - name: emb-zrecall
+    driver: thrift
+    options:
+      rpc:
+        service: ThriftRecallService
+        target: zlg-search-emb
+        timeout: 60ms
+  
+  - name: act-emb-zrecall
+    driver: thrift
+    options:
+      rpc:
+        service: ThriftRecallService
+        target: zlg-search-act-emb
+        timeout: 60ms
+
+
+# Query embedding
+SearchQueryEmbKV:
+  - name: SearchQueryEmbRPCKV
+    driver: rpc
+    options:
+      service: query-to-emb-rpc
+
+  - name: SearchQueryEmbRedisKV
+    driver: redis
+    options:
+      redis: zlgSearchInfoRedis
+      source: SearchQueryEmbRPCKV
+      cache:
+        ttl: 24h
+
+  - name: SearchQueryEmbSingleFlightKV
+    driver: single-flight
+    options:
+      source: SearchQueryEmbRedisKV
+
+  - name: SearchQueryEmbCacheKV
+    driver: cache
+    options:
+      source: SearchQueryEmbSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 6h
+        smoothExp: true
+
+# Query segment
+SearchQuerySegKV:
+  - name: SearchQuerySegRPCKV
+    driver: rpc
+    options:
+      service: nlp-local-service
+
+  - name: SearchQuerySegRedisKV
+    driver: redis
+    options:
+      redis: zlgSearchInfoRedis
+      source: SearchQuerySegRPCKV
+      cache:
+        ttl: 24h
+
+  - name: SearchQuerySegSingleFlightKV
+    driver: single-flight
+    options:
+      source: SearchQuerySegRedisKV
+
+  - name: SearchQuerySegCacheKV
+    driver: cache
+    options:
+      source: SearchQuerySegSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 6h
+        smoothExp: true
+
+CreativeAvgCPCKV:
+  - name: CreativeAvgCPCReidsKV
+    driver: redis
+    options:
+      redis: zlgSearchInfoRedis
+
+  - name: CreativeAvgCPCSingleFlightKV
+    driver: single-flight
+    options:
+      source: CreativeAvgCPCReidsKV
+
+  - name: CreativeAvgCPCCacheKV
+    driver: cache
+    options:
+      source: CreativeAvgCPCSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 12h
+        smoothExp: true
+
+UnauditItemsKV:
+  - name: UnauditItemsRedisKV
+    driver: redis
+    options:
+      redis: zlgSearchInfoRedis
+      interval: 10m
+      channelIDs: [1436]
+
+  - name: UnauditItemsSingleFlightKV
+    driver: single-flight
+    options:
+      source: UnauditItemsRedisKV
+
+  - name: UnauditItemsCacheKV
+    driver: cache
+    options:
+      source: UnauditItemsSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 30m
+        smoothExp: true
+
+CreativeOpenPluginKV:
+  - name: CreativeOpenPluginRedisKV
+    driver: redis
+    options:
+      redis: zlgContentRedis
+  
+  - name: CreativeOpenPluginSingleFlightKV
+    driver: single-flight
+    options:
+      source: CreativeOpenPluginRedisKV
+
+  - name: CreativeOpenPluginCacheKV
+    driver: cache
+    options:
+      source: CreativeOpenPluginSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 10m
+        smoothExp: true
+
+recall:
+  - name: ActEmbRecaller
+    driver: emb
+    options:
+      rawSize: 200
+      service: act-emb-zrecall
+      recallType: 11
+      statsName: embRecaller
+merger:
+  - name: AllMerger # 全量合并
+    driver: all
+    options:
+      creativeKV: ct
+      promotionKV: pt
+      contentKV: content
+      lbCreativeKV: lbct
+itemsFilter:
+  - name: SearchBudgetFilter
+    driver: search_budget
+    options:
+      deliverRate:
+        inside: { "0": 100, "1": 80, "2": 10, "3": 10, "4": 0 }
+  - name: BudgetFilter
+    driver: budget
+    options:
+      deliverRate:
+        inside: { "0": 100, "1": 80, "2": 10, "3": 10, "4": 0 }
+        lbOutside: { "0": 0, "1": 100, "2": 60, "3": 35, "4": 0 }
+        outside: { "0": 100, "1": 80, "2": 50, "3": 30, "4": 0 }
+  - name: OSFilter
+    driver: os
+  - name: LocationFilter
+    driver: location
+  - name: GenderFilter
+    driver: gender
+  - name: AgeFilter
+    driver: age
+  - name: TimeFilter
+    driver: time
+  - name: SearchValidFilter
+    driver: search_valid
+  - name: SearchWordFilter
+    driver: search_word
+  - name: AdvertiserFilter
+    driver: advertiser
+  - name: UniqFilter
+    driver: uniq
+  - name: SameQuestionFilter
+    driver: same_question
+  - name: PluginRelationFilter
+    driver: plugin_relation
+  - name: PluginDomainFilter
+    driver: plugin_domain
+  - name: UnauditItemsFilter
+    driver: content_audit
+    options:
+      unauditItemsKV: UnauditItemsCacheKV
+  - name: QueryUnionSimFilter # 落地页的搜索场景 相关性较宽松
+    driver: query_sim
+    options:
+      cosSimThreshold: 0.2
+      recallThreshold: 0.2
+      union: true # 取并集
+  - name: QuerySimIntersectionFilter # 360渠道 相关性较严格
+    driver: query_sim
+    options:
+      cosSimThreshold: 0.57
+      recallThreshold: 0.5
+      union: false # 取交集
+  - name: CreativeOpenPluginFilter
+    driver: creative_open_plugin
+globalFeature:
+  # 实验，全局只能配置一个
+  - name: ExperimentLogic
+    driver: abtest
+    options:
+      experiments:
+      # scene: 实验场景
+      # name: 实验名称
+        - scene: zhimeng_bu_client_offsite_domain
+          name: zy_search
+  - name: QueryToEmb
+    driver: query-to-emb
+    options:
+      searchQueryEmbKV: SearchQueryEmbCacheKV
+  - name: QuerySeg
+    driver: query-seg
+    options:
+      searchQuerySegKV: SearchQuerySegCacheKV
+  # 记录请求日志
+  - name: RequestLog
+    driver: request-log
+    options:
+      kafka: zplus_log
+  # 用户特征
+  - name: UserFeature
+    driver: user-feature
+    options:
+      userFeatureKV: UserFeatureCacheKV
+  # 用户行为特征
+  - name: UserActionStats
+    driver: action-stats
+    options:
+      actionStatsKV: ActionStatsCacheKV
+  # 设备行为特征
+  - name: DeviceActionStats
+    driver: device-action-stats
+    options:
+      deviceActionStatsKV: DeviceActionStatsCacheKV
+  # 设备渠道行为特征
+  - name: DeviceChannelActionStats
+    driver: device-channel-action-stats
+    options:
+      deviceChannelActionStatsKV: DeviceChannelActionStatsCacheKV
+itemsFeature:
+  - name: CreativeBudgetFactorFeature
+    driver: creative-bf
+    options:
+      creativeBudgetFactorKV: CreativeBudgetFactorCacheKV
+  - name: SearchBid
+    driver: search-bid
+    options:
+      creativeAvgCPCKV: CreativeAvgCPCCacheKV
+      searchCPCMinBidPrice: 35.0
+      searchOCPXMinBidPrice: 35.0
+  - name: SearchBidNew
+    driver: search-bid-new
+    options:
+      creativeAvgCPCKV: CreativeAvgCPCCacheKV
+      searchCPCMinBidPrice: 35.0
+      searchOCPXMinBidPrice: 35.0
+  - name: PCtrAdjust
+    driver: pctr-adjust
+    options:
+      ratio: 3.0
+  - name: FirstBilling
+    driver: first-billing # 计费
+    options:
+      mysql: index
+      reloadInterval: 1m # 重新加载间隔
+  - name: Billing
+    driver: bonus-bulling # 计费
+    options:
+      mysql: index
+      reloadInterval: 1m # 重新加载间隔
+  - name: ContentQuerySeg
+    driver: query-seg
+    options:
+      nlpLocalService: nlp-local-service
+      searchQuerySegKV: SearchQuerySegCacheKV
+  - name: CreativeBudgetFactorFeature
+    driver: creative-bf
+    options:
+      creativeBudgetFactorKV: CreativeBudgetFactorCacheKV
+  - name: ContentStatsFeature
+    driver: content-stats # 内容行为数据（曝光、点击等）
+    options:
+      contentStatsKV: ContentStatsCacheKV
+  - name: ContentFeature
+    driver: content-feature
+    options:
+      contentFeatureKV: ContentFeatureCacheKV
+  - name: CreativeOpenPluginFeature
+    driver: creative-open-plugin
+    options:
+      creativeOpenPluginKV: CreativeOpenPluginCacheKV
+  
+  - name: BmmoeCtrPredictor
+    driver: predictor
+    options:
+      predictor: zpredictor-ad-zlg-rank-exp3
+      model: bmmoe_kd # 模型名称，与 target 对应，请勿修改
+      timeout: 120ms
+
+  # bmmoe_one_bias 的分页预测器
+  - name: BmmoeCtrPaginationPredictor
+    driver: paginator
+    options:
+      source: BmmoeCtrPredictor
+      pageSize: 50 # 每页数量
+
+  - name: BmmoeCvrPredictor
+    driver: cvr-predictor
+    options:
+      predictor: zpredictor-ad-zlg-rank-exp2
+      model: bmmoe # 模型名称，与 target 对应，请勿修改
+      timeout: 120ms
+
+  # bmmoe_one_bias 的分页预测器
+  - name: BmmoeCvrPaginationPredictor
+    driver: paginator
+    options:
+      source: BmmoeCvrPredictor
+      pageSize: 50 # 每页数量
+
+  # 特征日志
+  - name: FeatureLogger1
+    driver: feature-logger
+    options:
+      sampleSize: 45 # 采样大小，当前固定采样前120个 items 的特征
+      featureSetKV: FeatureSetRedisKV1
+
+  - name: FeatureLogger2
+    driver: feature-logger
+    options:
+      sampleSize: 45
+      featureSetKV: FeatureSetRedisKV2
+
+  - name: FeatureLogger3
+    driver: feature-logger
+    options:
+      sampleSize: 45
+      featureSetKV: FeatureSetRedisKV3
+
+  # 三个 logger 的负载均衡器
+  - name: FeatureLoggerBalancer
+    driver: logger-balancer
+    options:
+      splitPercent: 33
+      logger1: FeatureLogger1
+      logger2: FeatureLogger2
+      logger3: FeatureLogger3
+
+itemsProcessor:
+  - name: Fill
+    driver: fill # 填充
+    options:
+      kafka: zplus_log
+      track:
+        trackURL: https://sugar.zhihu.com/ad-track/zplus_log?
+        haproxy: http://proxy-ad-track-zplus:10000/ad-track/zplus_log?
+        bidHaproxy: http://proxy-ad-track-zplus-bid:10000/ad-track/zplus/bid?
+        callbackURL: https://sugar.zhihu.com/ad-track/zplus_callback
+        plutusCallbackURL: https://sugar.zhihu.com/plutus_adreaper_callback?
+        xor:
+          pubKey: kE9J8CZ@N%Rg1PL0
+          crcLen: 8
+      virtualZone: true
+rank:
+  - name: RoughlyRank # 粗排
+    driver: random
+    options:
+      max: 150 # 最大返回数
+  - name: SearchRank
+    driver: search
+  - name: OCPCRank # ocpc 排序
+    driver: ocpcrank
+stage:
+  - name: GlobalFeatureStage
+    execMode: concurrent # 并发执行
+    logics:
+      # 1 LogicType_GlobalFeature
+      - { logicType: 1, name: ExperimentLogic }
+      - { logicType: 1, name: QueryToEmb }
+      - { logicType: 1, name: QuerySeg }
+      - { logicType: 1, name: RequestLog }
+      - { logicType: 1, name: UserFeature }
+      - { logicType: 1, name: UserActionStats }
+      - { logicType: 1, name: DeviceActionStats }
+      - { logicType: 1, name: DeviceChannelActionStats }
+  - name: RecallStage
+    execMode: concurrent # 并发执行
+    logics:
+      # 11 LogicType_Recall
+      - { logicType: 11, name: ActEmbRecaller }
+  - name: MergeStage
+    execMode: sequential # 串行执行
+    logics:
+      # 9 LogicType_Merger
+      - { logicType: 9, name: AllMerger }
+  - name: FilterStage
+    execMode: sequential # 串行执行
+    logics:
+      # 6 LogicType_ItemsFilter
+      - { logicType: 6, name: SearchValidFilter }
+      - { logicType: 6, name: SearchWordFilter }
+      - { logicType: 6, name: AdvertiserFilter }
+      - { logicType: 6, name: PluginRelationFilter }
+      - { logicType: 6, name: PluginDomainFilter }
+      - { logicType: 6, name: OSFilter }
+      - { logicType: 6, name: AgeFilter }
+      - { logicType: 6, name: GenderFilter }
+      - { logicType: 6, name: TimeFilter }
+      - { logicType: 6, name: LocationFilter }
+      - { logicType: 6, name: SearchBudgetFilter }
+      - { logicType: 6, name: UnauditItemsFilter }
+  - name: SimFeatureStage
+    execMode: concurrent # 并发执行
+    logics:
+      # 7 LogicType_ItemsFeature
+      - { logicType: 7, name: ContentQuerySeg }
+  - name: SimFilterStage
+    execMode: sequential # 串行执行
+    logics:
+      # 6 LogicType_ItemsFilter
+      - { logicType: 6, name: QueryUnionSimFilter, blacklist: { zm_channel: [1] } }
+      - { logicType: 6, name: QuerySimIntersectionFilter, whitelist: { zm_channel: [1] } }
+  - name: FeatureStage
+    execMode: concurrent # 并发执行
+    logics:
+      # 7 LogicType_ItemsFeature
+      - { logicType: 7, name: CreativeBudgetFactorFeature }
+      - { logicType: 7, name: ContentStatsFeature }
+      - { logicType: 7, name: ContentFeature }
+      - { logicType: 7, name: CreativeOpenPluginFeature }
+  - name: PostFilterStage
+    execMode: sequential
+    logics:
+      - { logicType: 6, name: CreativeOpenPluginFilter }  # 不获取pluginID，那么打开插件外投的订单将被过滤
+  - name: PreRankStage # 请求精排服务，排序前置工作
+    execMode: concurrent # 并发执行
+    logics:
+      # 10 LogicType_ItemsFeature
+      - { logicType: 7, name: BmmoeCtrPaginationPredictor }
+      - { logicType: 7, name: BmmoeCvrPaginationPredictor }
+  - name: BidStage # 获取出价
+    execMode: concurrent # 并发执行
+    logics:
+      # LogicType_Rank
+      - { logicType: 7, name: SearchBidNew }
+      - { logicType: 7, name: PCtrAdjust, whitelist: { zm_channel: [1] } }
+  - name: UniqFilterStage
+    execMode: sequential # 串行执行
+    logics:
+      # 6 LogicType_ItemsFilter
+      - { logicType: 6, name: UniqFilter }
+      - { logicType: 6, name: SameQuestionFilter }
+  - name: RoughlyRankStage # 粗排
+    execMode: sequential # 串行执行
+    logics:
+      # 10 LogicType_Rank
+      - { logicType: 10, name: RoughlyRank }
+  - name: RankStage
+    execMode: sequential # 串行执行
+    logics:
+      # 10 LogicType_Rank
+      - { logicType: 10, name: OCPCRank }
+  - name: BillingStage
+    execMode: sequential
+    logics:
+      # 8 LogicType_ItemsProcessor
+      - { logicType: 7, name: Billing }
+  - name: LogStage
+    execMode: sequential # 最后一个 stage 必须是串行执行
+    logics:
+      - { logicType: 7, name: FeatureLoggerBalancer, async: true } # 特征日志，在返回结果前执行
+  - name: FillStage
+    execMode: sequential
+    logics:
+      # 8 LogicType_ItemsProcessor
+      - { logicType: 8, name: Fill }
+pipeline:
+  - name: OdysseusPipeline
+    timeout: 1m
+    stages:
+      - GlobalFeatureStage
+      - RecallStage
+      - MergeStage
+      - FilterStage
+      - SimFeatureStage
+      - SimFilterStage
+      - FeatureStage
+      - PostFilterStage
+      - PreRankStage
+      - BidStage
+      - UniqFilterStage
+      - RoughlyRankStage
+      - RankStage
+      - BillingStage
+      - LogStage
+      - FillStage # !!!最后一个 stage 必须是串行执行 && 最后一个 logic 必须是能返回 items 的 logic
+odysseus:
+  name: Odysseus
+  driver: v1
+  options:
+    pipeline: OdysseusPipeline

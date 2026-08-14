@@ -1,0 +1,344 @@
+recall:
+  - name: RequestRecaller
+    driver: request
+merger:
+  - name: AllMerger # 全量合并
+    driver: all
+    options:
+      creativeKV: ct
+      promotionKV: pt
+      contentKV: content
+      lbCreativeKV: lbct
+itemsFilter:
+  - name: RandomFilter
+    driver: random
+    options:
+      dropRate: 0.5
+  - name: BudgetFilter
+    driver: budget
+    options:
+      deliverRate:
+        inside: { "0": 100, "1": 80, "2": 10, "3": 10, "4": 0 }
+        lbOutside: { "0": 0, "1": 100, "2": 60, "3": 35, "4": 0 }
+        outside: { "0": 100, "1": 80, "2": 50, "3": 30, "4": 0 }
+  - name: OSFilter
+    driver: os
+  - name: LocationFilter
+    driver: location
+  - name: GenderFilter
+    driver: gender
+  - name: AgeFilter
+    driver: age
+  - name: TimeFilter
+    driver: time
+  - name: OrientationCrowdFilter
+    driver: orientation_crowd
+  - name: ExcludeCrowdFilter
+    driver: exclude_crowd
+  - name: MediaTypeFilter
+    driver: media_type
+  - name: MinBidFilter
+    driver: minbid
+  - name: ValidFilter
+    driver: valid
+  - name: AdvertiserFilter
+    driver: advertiser
+  - name: AgentFilter
+    driver: agent
+  - name: UniqFilter
+    driver: uniq
+  - name: PluginRelationFilter
+    driver: plugin_relation
+  - name: PluginDomainFilter
+    driver: plugin_domain
+  - name: PluginClickFilter
+    driver: plugin_click
+    options:
+      pluginClickRate: { 13: 1, 19: 2, 2: 0, 3: 0, 4: 0, 5: 0, 8: 2, 9: 1 }
+globalFeature:
+  # DMP特征
+  - name: DmpFeature
+    driver: dmp
+    options:
+      dmpKV: DmpCacheKV
+  # 实验，全局只能配置一个
+  - name: ExperimentLogic
+    driver: abtest
+    options:
+      experiments:
+      # scene: 实验场景
+      # name: 实验名称
+
+  # 用户特征
+  - name: UserFeature
+    driver: user-feature
+    options:
+      userFeatureKV: UserFeatureCacheKV
+  # 用户行为特征
+  - name: UserActionStats
+    driver: action-stats
+    options:
+      actionStatsKV: ActionStatsCacheKV
+  # 用户作弊特征
+  - name: UserSpamFeature
+    driver: user-spam-action-stats
+    options:
+      userSpamActionStatsKV: UserSpamActionStatsCacheKV
+  # 最近浏览内容
+  - name: RecentlyViewedContent
+    driver: last-contents
+    options:
+      lastContentsKV: LastContentsCacheKV
+  # 设备行为特征
+  - name: DeviceActionStats
+    driver: device-action-stats
+    options:
+      deviceActionStatsKV: DeviceActionStatsCacheKV
+  # 设备渠道行为特征
+  - name: DeviceChannelActionStats
+    driver: device-channel-action-stats
+    options:
+      deviceChannelActionStatsKV: DeviceChannelActionStatsCacheKV
+  # 初始 alpha beta
+  - name: InitialAlphaBeta
+    driver: material-alpha-beta # 初始 alpha beta
+    options:
+      redis: pacing-cache
+  # 记录请求日志
+  - name: RequestLog
+    driver: request-log
+    options:
+      kafka: zplus_log
+itemsFeature:
+  - name: MaterialGroupFeature
+    driver: material-group # 素材组
+    options:
+      materialGroupKV: MaterialGroupCacheKV
+      auditMaterialGroupKV: AuditMaterialGroupCacheKV # 送审素材组
+  - name: MaterialStatsFeature
+    driver: material-stats # 素材行为数据（曝光、点击等）
+    options:
+      redis: pacing-cache
+      materialStatsKV: MaterialStatsCacheKV
+  - name: ContentScoreFeature
+    driver: content-score # 内容分
+    options:
+      contentScoreKV: ContentScoreCacheKV
+  - name: CustFeature
+    driver: cust
+    options:
+      custKV: CustCacheKV
+  - name: ContentStatsFeature
+    driver: content-stats-no-ctr # 内容行为数据（曝光、点击等）
+    options:
+      contentStatsKV: ContentStatsCacheKV
+  - name: ContentFeature
+    driver: content-feature
+    options:
+      contentFeatureKV: ContentFeatureCacheKV
+  - name: ExpectedCPAFeature
+    driver: expected-cpa # 预期cpa
+    options:
+      cpaKV: CpaCacheKV
+  - name: ContentPredictScoreFeature
+    driver: content-predict-score
+    options:
+      contentPredictScoreKV: ContentPredictScoreCacheKV
+  - name: CreativeTodayStatsFeature
+    driver: creative-today-stats
+    options:
+      maxJfb: 0.999  # 最大计费比
+      creativeTodayStatsKV: CreativeTodayStatsCacheKV
+  - name: CreativeBudgetFactorFeature
+    driver: creative-bf
+    options:
+      creativeBudgetFactorKV: CreativeBudgetFactorCacheKV
+  - name: MaterialRank # 素材排序&选择
+    driver: thompson-sampling # depend on material-group, material-stats, material-dis-meta
+    options:
+  - name: BmmoeOneBiasPredictor
+    driver: predictor
+    options:
+      predictor: zpredictor-ad-zlg-rank-exp3
+      model: bmmoe_one_bias # 模型名称，与 target 对应，请勿修改
+      timeout: 1s # todo 调试容器用 1s，线上实际为 120ms
+  # bmmoe_one_bias 的分页预测器
+  - name: BmmoeOneBiasPaginationPredictor
+    driver: paginator
+    options:
+      source: BmmoeOneBiasPredictor
+      pageSize: 50 # 每页数量
+  - name: BmmoeCvrPredictor
+    driver: cvr-predictor
+    options:
+      predictor: zpredictor-ad-zlg-rank-exp2
+      model: bmmoe # 模型名称，与 target 对应，请勿修改
+      timeout: 1s # todo 调试容器用 1s，线上实际为 120ms
+  # bmmoe_one_bias 的分页预测器
+  - name: BmmoeCvrPaginationPredictor
+    driver: paginator
+    options:
+      source: BmmoeCvrPredictor
+      pageSize: 50 # 每页数量
+  - name: CreativeStatsFeature
+    driver: creative-stats # 创意行为数据（曝光、点击等）
+    options:
+      creativeStatsKV: CreativeStatsCacheKV
+  # 特征日志
+  - name: FeatureLogger1
+    driver: feature-logger
+    options:
+      sampleSize: 120 # 采样大小，当前固定采样前120个 items 的特征
+      featureSetKV: FeatureSetRedisKV1
+  - name: FeatureLogger2
+    driver: feature-logger
+    options:
+      sampleSize: 120
+      featureSetKV: FeatureSetRedisKV2
+  - name: FeatureLogger3
+    driver: feature-logger
+    options:
+      sampleSize: 120
+      featureSetKV: FeatureSetRedisKV3
+  # 三个 logger 的负载均衡器
+  - name: FeatureLoggerBalancer
+    driver: logger-balancer
+    options:
+      splitPercent: 33
+      logger1: FeatureLogger1
+      logger2: FeatureLogger2
+      logger3: FeatureLogger3
+  - name: Billing
+    driver: bonus-bulling # 计费
+    options:
+      mysql: index
+      reloadInterval: 1m # 重新加载间隔
+  - name: BidOffline
+    driver: zplus-bid-offline
+  - name: EcpmBoost
+    driver: ecpm-boost
+itemsProcessor:
+  - name: Fill
+    driver: fill # 填充
+    options:
+      kafka: zplus_log
+      track:
+        trackURL: https://sugar.zhihu.com/ad-track/zplus_log?
+        haproxy: http://proxy-ad-track-zplus:10000/ad-track/zplus_log?
+        bidHaproxy: http://proxy-ad-track-zplus-bid:10000/ad-track/zplus/bid?
+        callbackURL: https://sugar.zhihu.com/ad-track/zplus_callback
+        plutusCallbackURL: https://sugar.zhihu.com/plutus_adreaper_callback?
+        xor:
+          pubKey: kE9J8CZ@N%Rg1PL0
+          crcLen: 8
+rank:
+  - name: SimpleRank
+    driver: simple
+    options:
+      CtrUpperBounder: 0.5 # ctr上限
+      CtrLowerBounder: 0.005 # ctr下限
+stage:
+  - name: GlobalFeatureStage
+    execMode: concurrent # 并发执行
+    logics:
+      # 1 LogicType_GlobalFeature
+      - { logicType: 1, name: UserFeature }
+      - { logicType: 1, name: DmpFeature }
+      - { logicType: 1, name: UserActionStats }
+      - { logicType: 1, name: ExperimentLogic }
+      - { logicType: 1, name: InitialAlphaBeta }
+      - { logicType: 1, name: UserSpamFeature }
+      - { logicType: 1, name: RecentlyViewedContent }
+      - { logicType: 1, name: DeviceActionStats }
+      - { logicType: 1, name: DeviceChannelActionStats }
+      - { logicType: 1, name: RequestLog }
+  - name: RecallStage
+    execMode: concurrent # 并发执行
+    logics:
+      # 11 LogicType_Recall
+      - { logicType: 11, name: RequestRecaller }
+  - name: MergeStage
+    execMode: sequential # 串行执行
+    logics:
+      # 9 LogicType_Merger
+      - { logicType: 9, name: AllMerger }
+  - name: FilterStage
+    execMode: sequential # 串行执行
+    logics:
+      # 6 LogicType_ItemsFilter
+      - { logicType: 6, name: ValidFilter }
+      - { logicType: 6, name: MinBidFilter }
+      - { logicType: 6, name: AdvertiserFilter }
+      - { logicType: 6, name: AgentFilter }
+      - { logicType: 6, name: PluginRelationFilter }
+      - { logicType: 6, name: PluginDomainFilter }
+      - { logicType: 6, name: PluginClickFilter }
+      - { logicType: 6, name: MediaTypeFilter }
+      - { logicType: 6, name: OSFilter }
+      - { logicType: 6, name: AgeFilter }
+      - { logicType: 6, name: TimeFilter }
+      - { logicType: 6, name: OrientationCrowdFilter }
+      - { logicType: 6, name: ExcludeCrowdFilter }
+      - { logicType: 6, name: LocationFilter }
+      - { logicType: 6, name: BudgetFilter }
+  - name: FeatureStage
+    execMode: concurrent # 并发执行
+    logics:
+      # 7 LogicType_ItemsFeature
+      - { logicType: 7, name: ContentScoreFeature }
+      - { logicType: 7, name: ContentStatsFeature }
+      - { logicType: 7, name: ContentFeature }
+      - { logicType: 7, name: ExpectedCPAFeature }
+      - { logicType: 7, name: CreativeStatsFeature }
+      - { logicType: 7, name: CustFeature }
+      - { logicType: 7, name: CreativeTodayStatsFeature }
+      - { logicType: 7, name: CreativeBudgetFactorFeature }
+  - name: BidStage # 获取出价
+    execMode: concurrent # 并发执行
+    logics:
+      # LogicType_Rank
+      - { logicType: 7, name: BidOffline }
+  - name: RankStage
+    execMode: sequential # 串行执行
+    logics:
+      # 10 LogicType_Rank
+      - { logicType: 10, name: SimpleRank }
+  - name: UniqFilterStage
+    execMode: sequential # 串行执行
+    logics:
+      # 6 LogicType_ItemsFilter
+      - { logicType: 6, name: UniqFilter }
+  - name: BillingStage
+    execMode: sequential
+    logics:
+      # 8 LogicType_ItemsProcessor
+      - { logicType: 7, name: Billing }
+  - name: FillStage
+    execMode: sequential
+    logics:
+      # 8 LogicType_ItemsProcessor
+      - { logicType: 8, name: Fill }
+  - name: LogStage
+    execMode: sequential # 最后一个 stage 必须是串行执行
+    logics:
+      - { logicType: 7, name: FeatureLoggerBalancer, async: true } # 特征日志，在返回结果前执行
+pipeline:
+  - name: OdysseusPipeline
+    timeout: 1m
+    stages:
+      - GlobalFeatureStage
+      - RecallStage
+      - MergeStage
+      - FilterStage
+      - FeatureStage # 获取特征，用于请求精排服务
+      - BidStage
+      - RankStage
+      - UniqFilterStage
+      - BillingStage
+      - LogStage # 记录日志
+      - FillStage # !!!最后一个 stage 必须是串行执行 && 最后一个 logic 必须是能返回 items 的 logic
+odysseus:
+  name: Odysseus
+  driver: v1
+  options:
+    pipeline: OdysseusPipeline

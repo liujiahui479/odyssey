@@ -1,0 +1,327 @@
+redis:
+  - name: zplusRedisTest # 知+测试环境 Redis
+    driver: v8
+    options:
+      name: content-deliver-storage # 知+ Redis
+      app: content-deliver
+
+pubsub:
+  - name: budget
+    driver: v8
+    options:
+      name: content-deliver-rpc
+      app: content-deliver
+      channel: pt_update_channel
+
+  - name: lowBudget
+    driver: v8
+    options:
+      name: content-deliver-rpc
+      app: content-deliver
+      channel: zm_low_budget_channel
+
+database:
+  - name: index
+    driver: gorm
+    options:
+      app: zplus-odyssey
+      name: index
+
+rtaConfigKV:
+  - name: rtaConfigKV
+    driver: default
+    options:
+      mysql: index
+      interval: 5m
+
+strategy:
+  - name: zm
+    driver: sdk
+    options:
+      appID: 690059
+      userTermID: 750004
+      itemTermID: 780001
+      contextTermID: 750003
+
+dmpService:
+  - name: dmp
+    driver: thrift
+    options:
+      rpc:
+        service: UserService
+        target: dmp-user-service
+        timeout: 100ms
+
+cccService:
+  - name: ccc
+    driver: rpc # mock
+    options:
+      rpc:
+        service: CommercialContentCenterService
+        target: commercial-content-center-rpc
+        timeout: 20ms
+
+  - name: cccmock
+    driver: mock
+
+# abservice:
+#   - name: ab
+#     driver: lab
+#     domain: zhimeng_client_domain
+#   - name: abmock
+#     driver: mock
+
+cpKV: 
+  - name: cp
+    driver: map
+    options:
+      redis: zplusRedisTest
+      interval: 10m
+      mysql: index
+
+creativeKV:
+  - name: ct
+    driver: map
+    options:
+      redis: zplusRedisTest
+      key: index:inverted:processing:ct
+      hotkey: index:inverted:processing:hot:ct
+      prefix: "index:forward:"
+      interval: 10m
+
+lbCreativeKV:
+  - name: lbct
+    driver: map
+    options:
+      redis: zplusRedisTest
+      key: ad-babel:zmlowbudget:list
+      hotkey: ad-babel:zmlowbudget:list
+      prefix: "ad-babel:zmlowbudget:"
+      interval: 10m
+      pubsub: lowBudget
+
+promotionKV:
+  - name: pt
+    driver: map
+    options:
+      redis: zplusRedisTest
+      key: index:inverted:processing:pt
+      hotkey: index:inverted:processing:hot:pt
+      prefix: "index:forward:"
+      interval: 10m
+      pubsub: budget
+
+contentKV:
+  - name: content
+    driver: map
+    options:
+      redis: zplusRedisTest
+      key: index:inverted:processing:content
+      hotkey: index:inverted:processing:hot:content
+      prefix: "index:inverted:"
+      interval: 10m
+
+dmpKV:
+  - name: DmpRPCKV
+    driver: rpc
+    options:
+      service: dmp
+
+  - name: DmpSingleFlightKV
+    driver: single-flight
+    options:
+      source: DmpRPCKV
+
+  - name: DmpCacheKV
+    driver: cache
+    options:
+      source: DmpSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16 // TODO 评估内存和缓存命中率投入产出比
+        ttl: 2m
+        smoothExp: true
+
+globalFeature:
+  # DMP特征
+  - name: DmpFeature
+    driver: dmp
+    options:
+      dmpKV: DmpCacheKV
+    # - name: ABFeat
+    #   driver: ab
+    #   abservice: ab
+
+recall:
+  - name: FixedRecaller
+    driver: fixed
+
+merger:
+  - name: AllMerger # 全量合并
+    driver: all
+    options:
+      creativeKV: ct
+      promotionKV: pt
+      contentKV: content
+      lbCreativeKV: lbct
+
+  - name: FixedMerger
+    driver: fixed
+
+itemsFilter:
+  - name: RandomFilter
+    driver: random
+    options:
+      dropRate: 0.5
+
+  - name: BudgetFilter
+    driver: budget
+    options:
+      deliverRate:
+        inside: { "0": 100, "1": 80, "2": 10, "3": 10, "4": 0 }
+        lbOutside: { "0": 0, "1": 100, "2": 60, "3": 35, "4": 0 }
+        outside: { "0": 100, "1": 80, "2": 50, "3": 30, "4": 0 }
+
+  - name: OSFilter
+    driver: os
+
+  - name: LocationFilter
+    driver: location
+
+  - name: GenderFilter
+    driver: gender
+
+  - name: AgeFilter
+    driver: age
+
+  - name: TimeFilter
+    driver: time
+
+  - name: OrientationCrowdFilter
+    driver: orientation_crowd
+
+  - name: ExcludeCrowdFilter
+    driver: exclude_crowd
+
+  - name: MediaTypeFilter
+    driver: media_type
+
+  - name: MinBidFilter
+    driver: minbid
+
+  - name: ValidFilter
+    driver: valid
+
+  - name: AdvertiserFilter
+    driver: advertiser
+
+  - name: PlatformFilter
+    driver: platform
+    options:
+      strategy: zm
+      action: filter
+
+  - name: PlatformPostFilter
+    driver: platform
+    options:
+      strategy: zm
+      action: post_filter
+  
+  - name: PlatformAdjustFilter
+    driver: platform
+    options:
+      strategy: zm
+      action: adjust_filter
+
+  - name: AgentFilter
+    driver: agent
+
+  - name: UniqFilter
+    driver: uniq
+
+  - name: PluginRelationFilter
+    driver: plugin_relation
+
+  # - name: RecruitTracksFilter
+  #   driver: recruit_tracks
+
+  - name: PluginDomainFilter
+    driver: plugin_domain
+
+  - name: FrequencyFilter
+    driver: frequency
+
+  - name: ChannelLimitFilter
+    driver: channel_limit
+
+  - name: RtaAdvertiserFilter
+    driver: rta_advertiser
+    options:
+      rtaConfigCache: rtaConfigKV
+
+rank:
+  - name: RoughlyRanker
+    driver: roughly
+    options:
+      max: 150 # 最大返回数
+      whitelistMax: 50 # 白名单最大返回数
+      whitelistExtra: true # 白名单是否作为额外返回
+
+stage:
+  - name: RecallStage
+    execMode: concurrent # 并发召回
+    logics:
+      - name: FixedRecaller
+        logicType: 11 # LogicType_Recall
+
+  - name: MergeStage
+    execMode: sequential # 串行合并
+    logics:
+      - name: FixedMerger
+        logicType: 9 # LogicType_Merger
+
+  - name: FilterStage
+    execMode: sequential # 串行过滤
+    logics:
+      - name: AgentFilter
+        logicType: 6 # LogicType_ItemsFilter
+      - name: ChannelLimitFilter
+        logicType: 6
+      - name: RtaAdvertiserFilter
+        logicType: 6
+      - name: PlatformFilter
+        logicType: 6
+  
+  - name: PostFilterStage
+    execMode: sequential # 串行过滤
+    logics:
+      - name: PlatformPostFilter
+        logicType: 6
+    
+  - name: AdjustFilterStage
+    execMode: sequential # 串行过滤
+    logics:
+      - name: PlatformAdjustFilter
+        logicType: 6
+
+  # - name: RankStage
+  #   execMode: sequential # 串行排序
+  #   logics:
+  #     - name: RandomRank
+  #       logicType: 10 # LogicType_Rank
+
+pipeline:
+  - name: OdysseusPipeline
+    timeout: 1m
+    stages:
+      - RecallStage
+      - MergeStage
+      - FilterStage
+      - PostFilterStage
+      - AdjustFilterStage
+
+odysseus:
+  name: Odysseus
+  driver: v1
+  options:
+    pipeline: OdysseusPipeline

@@ -1,0 +1,1790 @@
+redis:
+  - name: zlgContentRedis # 知盟内容 Redis
+    driver: v8
+    options:
+      name: pacing-cache-h # 知盟内容 Redis
+      app: zrec-commercial-ad
+
+  - name: zplusRedis # 知+ Redis
+    driver: v8
+    options:
+      name: content-deliver-storage # 知+ Redis
+      app: content-deliver
+
+  - name: pacing-cache # 算法的 pacing-cache Redis See: https://one.in.zhihu.com/app/web/zrec-commercial-ad/resource/redis-cache
+    driver: v8
+    options:
+      name: pacing-cache # 算法的 pacing-cache Redis See: https://one.in.zhihu.com/app/web/zrec-commercial-ad/resource/redis-cache
+      app: zrec-commercial-ad
+
+  - name: zl_content_info_redis # 算法 Redis，素材组
+    driver: v8
+    options:
+      name: zl-content-info # 算法 Redis，素材组
+      app: zplus-recall
+
+  - name: freq_redis
+    driver: v8
+    options:
+      name: zm-freq
+      app: tardis-antenna
+
+  - name: channel-item-stat-cache # 算法 channel-item-stat-cache 缓存
+    driver: v8
+    options:
+      name: channel-item-stat-cache # 算法 channel-item-stat-cache 缓存
+      app: zrec-commercial-ad
+
+  - name: pacing-cost
+    driver: v8
+    options:
+      name: pacing-cost
+      app: zrec-commercial-ad
+
+  - name: ad-stat
+    driver: v8
+    options:
+      name: ad-stat
+      app: zrec-commercial-ad
+
+  - name: user-stat-cache
+    driver: v8
+    options:
+      name: user-stat-cache
+      app: zrec-commercial-ad
+
+  - name: zlgContentWhiteListRedis # 白名单召回
+    driver: v8
+    options:
+      name: user-stat-cache # 白名单召回
+      app: zrec-commercial-ad
+
+  - name: content_creative_redis
+    driver: v8
+    options:
+      name: content-creative
+      app: zplus-recall
+
+  - name: zfeature
+    driver: v8
+    options:
+      name: user-profile-cache
+      app: zrec-commercial-ad
+
+  - name: user-sf-cache
+    driver: v8
+    options:
+      name: user-sf-cache
+      app: zrec-commercial-ad
+
+  - name: zm-stats
+    driver: v8
+    options:
+      name: zm-stats
+      app: ad-adx-core
+
+  - name: log-cache
+    driver: v8
+    options:
+      name: log-cache
+      app: zrec-commercial-ad
+
+  - name: log-cache2
+    driver: v8
+    options:
+      name: log-cache2
+      app: zrec-commercial-ad
+
+  - name: log-cache3
+    driver: v8
+    options:
+      name: log-cache3
+      app: zrec-commercial-ad
+
+  # cmst异步化
+  - name: creative-stat
+    driver: v8
+    options:
+      name: creative-stat
+      app: cmst
+
+  # cmst异步化
+  - name: zplus-pid-v2
+    driver: v8
+    options:
+      name: zplus-pid-v2
+      app: cmst
+
+  - name: zlgSearchInfoRedis # 搜索 Redis，QueryEmbCache和订单近7日平均CPC
+    driver: v8
+    options:
+      name: odys-search-info
+
+pubsub:
+  - name: budget
+    driver: redis
+    options:
+      name: content-deliver-rpc
+      app: content-deliver
+      channel: pt_update_channel
+
+  - name: lowBudget
+    driver: redis
+    options:
+      name: content-deliver-rpc
+      app: content-deliver
+      channel: zm_low_budget_channel
+
+database:
+  - name: index
+    driver: gorm
+    options:
+      name: cd_index_db
+      app: content-deliver-index
+
+strategy:
+  - name: zm
+    driver: sdk
+    options:
+      appID: 150001
+      userTermID: 270001
+      itemTermID: 300001
+      contextTermID: 270002
+
+kafka:
+  - name: zplus_log
+    driver: kafka
+    options:
+      topic: data.ad-track.zplus-log
+
+dmpService:
+  - name: dmp
+    driver: thrift
+    options:
+      rpc:
+        service: UserService
+        target: dmp-user-service
+        timeout: 35ms
+
+dmpProdService:
+  - name: dmp-prod
+    driver: grpc
+    options:
+      rpc:
+        target: dmp-prod-grpc
+        timeout: 25ms
+
+tagCoreService:
+  - name: tag-core
+    driver: grpc
+    options:
+      rpc:
+        target: tag-core-grpc-service
+        timeout: 40ms
+
+cccService:
+  - name: ccc
+    driver: thrift
+    options:
+      rpc:
+        service: CommercialContentCenterService
+        target: commercial-content-center-rpc
+        timeout: 20ms
+
+  - name: cccmock
+    driver: mock
+
+zfeatureService:
+  - name: zfeature-zleague-ad
+    driver: grpc
+    options:
+      rpc:
+        target: zfeature-grpc-service-zleague-ad
+        timeout: 150ms
+
+  - name: zfeature-grpc-service
+    driver: grpc
+    options:
+      rpc:
+        target: zfeature-grpc-service
+        timeout: 100ms
+
+predictor:
+  - name: zpredictor-ad-zlg-rank-exp3
+    driver: grpc
+    options:
+      rpc:
+        # target is the service name in k8s (e.g. zpredictor-ad-zlg-rank-exp3)
+        # or the ip:port of the service (e.g. 127.0.0.1:8080)
+        target: zpredictor-ad-zlg-rank-exp3
+        timeout: 35ms
+
+  - name: zpredictor-ad-zlg-rank-exp1
+    driver: grpc
+    options:
+      rpc:
+        target: zpredictor-ad-zlg-rank-exp1
+        timeout: 35ms
+
+  - name: zpredictor-ad-zlg-rank-exp2
+    driver: grpc
+    options:
+      rpc:
+        target: zpredictor-ad-zlg-rank-exp2
+        timeout: 35ms
+
+creativeKV:
+  - name: ct
+    driver: map
+    options:
+      redis: zplusRedis
+      key: index:inverted:processing:ct
+      hotkey: index:inverted:processing:hot:ct
+      prefix: "index:forward:"
+      interval: 10m
+
+recallKV:
+  - name: whitelist
+    driver: whitelist
+    options:
+      redis: zlgContentWhiteListRedis
+      interval: 1m # 重新加载间隔
+  - name: bidBoost
+    driver: bidBoost
+    options:
+      redis: zlgContentWhiteListRedis
+      interval: 1m # 重新加载间隔
+  - name: all
+    driver: all
+    options:
+      redis: zlgContentRedis
+      interval: 1m # 重新加载间隔
+      sourceList: [ whitelist, bidBoost ]
+  - name: lowBudget
+    driver: lowBudget
+    options:
+      redis: zlgContentRedis
+      interval: 1m # 重新加载间隔
+      sourceList: [ whitelist, bidBoost ]
+
+creativeStatsKV:
+  - name: CreativeStatsRedisKV
+    driver: redis
+    options:
+      redis: zm-stats
+
+  - name: CreativeStatsSingleFlightKV
+    driver: single-flight
+    options:
+      source: CreativeStatsRedisKV
+
+  - name: CreativeStatsCacheKV
+    driver: cache
+    options:
+      source: CreativeStatsSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 1m
+        smoothExp: true
+
+lbCreativeKV:
+  - name: lbct
+    driver: map
+    options:
+      redis: zplusRedis
+      key: ad-babel:zmlowbudget:list
+      hotkey: ad-babel:zmlowbudget:list
+      prefix: "ad-babel:zmlowbudget:"
+      interval: 10m
+      pubsub: lowBudget
+
+promotionKV:
+  - name: pt
+    driver: map
+    options:
+      redis: zplusRedis
+      key: index:inverted:processing:pt
+      hotkey: index:inverted:processing:hot:pt
+      prefix: "index:forward:"
+      interval: 10m
+      pubsub: budget
+
+contentKV:
+  - name: content
+    driver: map
+    options:
+      redis: zplusRedis
+      key: index:inverted:processing:content
+      hotkey: index:inverted:processing:hot:content
+      prefix: "index:inverted:"
+      interval: 10m
+
+cpKV: 
+  - name: cp
+    driver: map
+    options:
+      redis: zplusRedis
+      interval: 10m
+      mysql: index
+
+materialGroupKV:
+  - name: MaterialGroupRedisKV
+    driver: redis
+    options:
+      redis: zl_content_info_redis
+
+  - name: MaterialGroupSingleFlightKV
+    driver: single-flight
+    options:
+      source: MaterialGroupRedisKV
+
+  - name: MaterialGroupCacheKV
+    driver: cache
+    options:
+      source: MaterialGroupSingleFlightKV
+      cache:
+        policy: lru
+        capacity: 65536 # 2^16
+        ttl: 5m
+        smoothExp: true
+
+  - name: AuditMaterialGroupRedisKV
+    driver: redis-audit
+    options:
+      redis: zl_content_info_redis
+
+  - name: AuditMaterialGroupSingleFlightKV
+    driver: single-flight
+    options:
+      source: AuditMaterialGroupRedisKV
+
+  - name: AuditMaterialGroupCacheKV
+    driver: cache
+    options:
+      source: AuditMaterialGroupSingleFlightKV
+      cache:
+        policy: lru
+        capacity: 65536 # 2^16
+        ttl: 5m
+        smoothExp: true
+
+materialStatsKV:
+  - name: MaterialStatsRedisKV
+    driver: redis
+    options:
+      redis: pacing-cache
+
+  - name: MaterialStatsSingleFlightKV
+    driver: single-flight
+    options:
+      source: MaterialStatsRedisKV
+
+  - name: MaterialStatsCacheKV
+    driver: cache
+    options:
+      source: MaterialStatsSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 1h
+        smoothExp: true
+
+custKV:
+  - name: CustRedisKV
+    driver: redis
+    options:
+      redis: content_creative_redis
+
+  - name: CustSingleFlightKV
+    driver: single-flight
+    options:
+      source: CustRedisKV
+
+  - name: CustCacheKV
+    driver: cache
+    options:
+      source: CustSingleFlightKV
+      cache:
+        policy: lru
+        capacity: 65536 # 2^16
+        ttl: 1h
+        smoothExp: true
+
+contentActionKV:
+  - name: ContentActionRedisKV
+    driver: redis
+    options:
+      redis: channel-item-stat-cache
+
+  - name: ContentActionSingleFlightKV
+    driver: single-flight
+    options:
+      source: ContentActionRedisKV
+
+  - name: &ContentActionKV ContentActionCacheKV
+    driver: cache
+    options:
+      source: ContentActionSingleFlightKV
+      cache:
+        policy: lru
+        capacity: 65536 # 2^16
+        ttl: 1h
+        smoothExp: true
+
+contentChannelActionKV:
+  - name: ContentChannelActionRedisKV
+    driver: redis
+    options:
+      redis: channel-item-stat-cache
+
+  - name: ContentChannelActionSingleFlightKV
+    driver: single-flight
+    options:
+      source: ContentChannelActionRedisKV
+
+  - name: &ContentChannelActionKV ContentChannelActionCacheKV
+    driver: cache
+    options:
+      source: ContentChannelActionSingleFlightKV
+      cache:
+        policy: lru
+        capacity: 65536 # 2^16
+        ttl: 1h
+        smoothExp: true
+
+contentScoreKV:
+  - name: ContentScoreRedisKV
+    driver: redis
+    options:
+      redis: pacing-cost
+
+  - name: ContentScoreSingleFlightKV
+    driver: single-flight
+    options:
+      source: ContentScoreRedisKV
+
+  - name: ContentScoreCacheKV
+    driver: cache
+    options:
+      source: ContentScoreSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 2m
+        smoothExp: true
+
+contentFeatureKV:
+  - name: ContentFeatureRPCKV
+    driver: rpc
+    options:
+      service: zfeature-grpc-service
+      sceneCode: zleague-content
+      timeout: 15ms
+      actionStatsKV: *ContentActionKV
+      channelActionStatsKV: *ContentChannelActionKV
+
+  - name: ContentFeatureSingleFlightKV
+    driver: single-flight
+    options:
+      source: ContentFeatureRPCKV
+
+  - name: ContentFeatureCacheKV
+    driver: cache
+    options:
+      source: ContentFeatureSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 262144 # 2^18
+        ttl: 6m
+        smoothExp: true
+
+contentStatsKV:
+  - name: ContentStatsRedisKV
+    driver: redis
+    options:
+      redis: ad-stat
+
+  - name: ContentStatsSingleFlightKV
+    driver: single-flight
+    options:
+      source: ContentStatsRedisKV
+
+  - name: ContentStatsCacheKV
+    driver: cache
+    options:
+      source: ContentStatsSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 262144 # 2^18
+        ttl: 6m
+        smoothExp: true
+
+# 创意 CPA
+cpaKV:
+  - name: CpaRedisKV
+    driver: redis
+    options:
+      redis: user-stat-cache
+
+  - name: CpaSingleFlightKV
+    driver: single-flight
+    options:
+      source: CpaRedisKV
+
+  - name: CpaCacheKV
+    driver: cache
+    options:
+      source: CpaSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 1h
+
+userFeatureKV:
+  - name: UserFeatureRPCKV
+    driver: rpc
+    options:
+      service: zfeature-zleague-ad
+      sceneCode: zleague-user
+      timeout: 180ms
+
+  - name: UserFeatureRedisKV
+    driver: redis
+    options:
+      redis: zfeature
+      source: UserFeatureRPCKV
+      cache:
+        ttl: 5m
+
+  - name: UserFeatureSingleFlightKV
+    driver: single-flight
+    options:
+      source: UserFeatureRedisKV
+
+  - name: UserFeatureCacheKV
+    driver: cache
+    options:
+      source: UserFeatureSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 4m
+        smoothExp: true
+
+dmpKV:
+  - name: DmpRPCKV
+    driver: rpc
+    options:
+      service: dmp
+
+  - name: DmpSingleFlightKV
+    driver: single-flight
+    options:
+      source: DmpRPCKV
+
+  - name: DmpCacheKV
+    driver: cache
+    options:
+      source: DmpSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16 // TODO 评估内存和缓存命中率投入产出比
+        ttl: 2m
+        smoothExp: true
+
+crowdKV:
+  - name: CrowdRPCKV
+    driver: rpc
+    options:
+      service: dmp-prod
+      timeout: 200ms
+
+  - name: CrowdSingleFlightKV
+    driver: single-flight
+    options:
+      source: CrowdRPCKV
+
+  - name: CrowdCacheKV
+    driver: cache
+    options:
+      source: CrowdSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16 // TODO 评估内存和缓存命中率投入产出比
+        ttl: 2m
+        smoothExp: true
+
+userTagKV:
+  - name: UserTagRPCKV
+    driver: rpc
+    options:
+      service: tag-core
+
+  - name: UserTagSingleFlightKV
+    driver: single-flight
+    options:
+      source: UserTagRPCKV
+
+  - name: UserTagCacheKV
+    driver: cache
+    options:
+      source: UserTagSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16 // TODO 评估内存和缓存命中率投入产出比
+        ttl: 2m
+        smoothExp: true
+
+ecpmKV:
+  - name: ECPMRedisKV
+    driver: redis
+    options:
+      redis: freq_redis
+  - name: ECPMCacheKV
+    driver: cache
+    options:
+      source: ECPMRedisKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+
+pctcvrKV:
+  - name: PCtCvrRedisKV
+    driver: redis
+    options:
+      redis: freq_redis
+  - name: PCtCvrCacheKV
+    driver: cache
+    options:
+      source: PCtCvrRedisKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+
+actionStatsKV:
+  - name: ActionStatsRedisKV
+    driver: redis
+    options:
+      redis: user-sf-cache
+
+  - name: ActionStatsCacheKV
+    driver: cache
+    options:
+      source: ActionStatsRedisKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 2m
+        smoothExp: true
+
+userSpamActionStatsKV:
+  - name: UserSpamActionStatsRedisKV
+    driver: redis
+    options:
+      redis: user-sf-cache
+
+  - name: UserSpamActionStatsCacheKV
+    driver: cache
+    options:
+      source: UserSpamActionStatsRedisKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 2m
+        smoothExp: true
+
+deviceActionStatsKV:
+  - name: DeviceActionStatsRedisKV
+    driver: redis
+    options:
+      redis: user-sf-cache
+
+  - name: DeviceActionStatsSingleFlightKV
+    driver: single-flight
+    options:
+      source: DeviceActionStatsRedisKV
+
+  - name: DeviceActionStatsCacheKV
+    driver: cache
+    options:
+      source: DeviceActionStatsSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 10m
+        smoothExp: true
+
+deviceChannelActionStatsKV:
+  - name: DeviceChannelActionStatsRedisKV
+    driver: redis
+    options:
+      redis: user-sf-cache
+
+  - name: DeviceChannelActionStatsSingleFlightKV
+    driver: single-flight
+    options:
+      source: DeviceChannelActionStatsRedisKV
+
+  - name: DeviceChannelActionStatsCacheKV
+    driver: cache
+    options:
+      source: DeviceChannelActionStatsSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 10m
+        smoothExp: true
+
+lastContentsKV:
+  - name: LastContentsRedisKV
+    driver: redis
+    options:
+      redis: user-sf-cache
+
+  - name: LastContentsCacheKV
+    driver: cache
+    options:
+      source: LastContentsRedisKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+
+# cvr模型score
+contentPredictScoreKV:
+  - name: ContentPredictScoreRedisKV
+    driver: redis
+    options:
+      redis: zfeature
+
+  - name: ContentPredictScoreSingleFlightKV
+    driver: single-flight
+    options:
+      source: ContentPredictScoreRedisKV
+
+  - name: ContentPredictScoreCacheKV
+    driver: cache
+    options:
+      source: ContentPredictScoreSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 131072
+        ttl: 15m
+        smoothExp: true
+
+# 订单当天实时信息
+creativeTodayStatsKV:
+  - name: CreativeTodayStatsRedisKV
+    driver: redis
+    options:
+      redis: creative-stat
+
+  - name: CreativeTodayStatsSingleFlightKV
+    driver: single-flight
+    options:
+      source: CreativeTodayStatsRedisKV
+
+  - name: CreativeTodayStatsCacheKV
+    driver: cache
+    options:
+      source: CreativeTodayStatsSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536
+        ttl: 45s
+        smoothExp: true
+
+# 订单出价系数
+creativeBudgetFactorKV:
+  - name: CreativeBudgetFactorRedisKV
+    driver: redis
+    options:
+      redis: zplus-pid-v2
+
+  - name: CreativeBudgetFactorSingleFlightKV
+    driver: single-flight
+    options:
+      source: CreativeBudgetFactorRedisKV
+
+  - name: CreativeBudgetFactorCacheKV
+    driver: cache
+    options:
+      source: CreativeBudgetFactorSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 262144
+        ttl: 2m # 策略计算time step size
+        smoothExp: true
+
+# 订单补贴系数
+CreativeBidBoostKV:
+  - name: CreativeBidBoostReidsKV
+    driver: redis
+    options:
+      redis: zlgContentWhiteListRedis
+
+  - name: CreativeBidBoostSingleFlightKV
+    driver: single-flight
+    options:
+      source: CreativeBidBoostReidsKV
+
+  - name: CreativeBidBoostCacheKV
+    driver: cache
+    options:
+      source: CreativeBidBoostSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 10m
+        smoothExp: true
+
+CreativeDeepKV:
+  - name: CreativeDeepRedisKV
+    driver: redis
+    options:
+      redis: zlgContentWhiteListRedis
+
+  - name: CreativeDeepSingleFlightKV
+    driver: single-flight
+    options:
+      source: CreativeDeepRedisKV
+
+  - name: CreativeDeepCacheKV
+    driver: cache
+    options:
+      source: CreativeDeepSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 1h
+        smoothExp: true
+
+CreativeDeepUserKV:
+  - name: CreativeDeepUserRedisKV
+    driver: redis
+    options:
+      redis: zlgContentWhiteListRedis
+
+  - name: CreativeDeepUserSingleFlightKV
+    driver: single-flight
+    options:
+      source: CreativeDeepUserRedisKV
+
+  - name: CreativeDeepUserCacheKV
+    driver: cache
+    options:
+      source: CreativeDeepUserSingleFlightKV
+      cache:
+        policy: lru
+        capacity: 1048576 # 2^20
+        ttl: 10m
+        smoothExp: true
+
+# 订单插件
+CreativeOpenPluginKV:
+  - name: CreativeOpenPluginRedisKV
+    driver: redis
+    options:
+      redis: zlgContentRedis
+
+  - name: CreativeOpenPluginSingleFlightKV
+    driver: single-flight
+    options:
+      source: CreativeOpenPluginRedisKV
+
+  - name: CreativeOpenPluginCacheKV
+    driver: cache
+    options:
+      source: CreativeOpenPluginSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 10m
+        smoothExp: true
+
+CreativePluginKV:
+  - name: CreativePluginReidsKV
+    driver: redis
+    options:
+      redis: zlgContentRedis
+
+  - name: CreativePluginSingleFlightKV
+    driver: single-flight
+    options:
+      source: CreativePluginReidsKV
+
+  - name: CreativePluginCacheKV
+    driver: cache
+    options:
+      source: CreativePluginSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 10m
+        smoothExp: true
+
+# loginUser历史行为
+UserClickContentKV:
+  - name: UserClickContentReidsKV
+    driver: redis
+    options:
+      redis: user-sf-cache
+
+  - name: UserClickContentSingleFlightKV
+    driver: single-flight
+    options:
+      source: UserClickContentReidsKV
+
+  - name: UserClickContentCacheKV
+    driver: cache
+    options:
+      source: UserClickContentSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 1h
+        smoothExp: true
+
+UserClickPluginKV:
+  - name: UserClickPluginReidsKV
+    driver: redis
+    options:
+      redis: user-sf-cache
+
+  - name: UserClickPluginSingleFlightKV
+    driver: single-flight
+    options:
+      source: UserClickPluginReidsKV
+
+  - name: UserClickPluginCacheKV
+    driver: cache
+    options:
+      source: UserClickPluginSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 1h
+        smoothExp: true
+
+UserConvPluginKV:
+  - name: UserConvPluginReidsKV
+    driver: redis
+    options:
+      redis: user-sf-cache
+
+  - name: UserConvPluginSingleFlightKV
+    driver: single-flight
+    options:
+      source: UserConvPluginReidsKV
+
+  - name: UserConvPluginCacheKV
+    driver: cache
+    options:
+      source: UserConvPluginSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 1h
+        smoothExp: true
+
+PluginActKV:
+  - name: PluginActReidsKV
+    driver: redis
+    options:
+      redis: zlgContentRedis
+
+  - name: PluginActSingleFlightKV
+    driver: single-flight
+    options:
+      source: PluginActReidsKV
+
+  - name: PluginActCacheKV
+    driver: cache
+    options:
+      source: PluginActSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 1h
+        smoothExp: true
+
+PluginMatKV:
+  - name: PluginMatReidsKV
+    driver: redis
+    options:
+      redis: zlgContentRedis
+
+  - name: PluginMatSingleFlightKV
+    driver: single-flight
+    options:
+      source: PluginMatReidsKV
+
+  - name: PluginMatCacheKV
+    driver: cache
+    options:
+      source: PluginMatSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 1h
+        smoothExp: true
+
+# FeatureSet
+featureSetKV:
+  - name: FeatureSetRedisKV1
+    driver: redis
+    options:
+      redis: log-cache
+      cache:
+        ttl: 8s
+
+  - name: FeatureSetRedisKV2
+    driver: redis
+    options:
+      redis: log-cache2
+      cache:
+        ttl: 8s
+
+  - name: FeatureSetRedisKV3
+    driver: redis
+    options:
+      redis: log-cache3
+      cache:
+        ttl: 8s
+
+recall:
+  - name: AllRecaller
+    driver: all # 全量召回
+    options:
+      recallKV: all
+
+  - name: LowBudgetRecaller # 低预算召回
+    driver: lowBudget
+    options:
+      recallKV: lowBudget
+      rawSize: 200 # 默认召回条数 -1表示不限制，0 默认200
+
+  - name: WhiteListRecaller # 白名单召回
+    driver: whiteList
+    options:
+      recallKV: whitelist
+
+  - name: BidBoostRecaller # 出价补贴召回
+    driver: bidBoost
+    options:
+      recallKV: bidBoost
+      crowIDs: "3074085"
+
+  - name: RequestRecaller
+    driver: request
+
+  - name: MockRecaller
+    driver: mock
+
+merger:
+  - name: AllMerger # 全量合并
+    driver: all
+    options:
+      creativeKV: ct
+      promotionKV: pt
+      contentKV: content
+      lbCreativeKV: lbct
+      cpKV: cp
+
+itemsFilter:
+  - name: RandomFilter
+    driver: random
+    options:
+      dropRate: 0.5
+
+  - name: BudgetFilter
+    driver: budget
+    options:
+      deliverRate:
+        inside: { "0": 100, "1": 80, "2": 10, "3": 10, "4": 0 }
+        lbOutside: { "0": 0, "1": 10, "2": 5, "3": 1, "4": 0 }
+        outside: { "0": 100, "1": 80, "2": 50, "3": 30, "4": 0 }
+
+  - name: OSFilter
+    driver: os
+
+  - name: LocationFilter
+    driver: location
+
+  - name: GenderFilter
+    driver: gender
+
+  - name: AgeFilter
+    driver: age
+
+  - name: TimeFilter
+    driver: time
+
+  - name: OrientationCrowdFilter
+    driver: orientation_crowd
+
+  - name: ExcludeCrowdFilter
+    driver: exclude_crowd
+
+  - name: MediaTypeFilter
+    driver: media_type
+
+  - name: MinBidFilter
+    driver: minbid
+
+  - name: ValidFilter
+    driver: valid
+
+  - name: AdvertiserFilter
+    driver: advertiser
+
+  - name: ChannelLimitFilter
+    driver: channel_limit
+
+  - name: AdvertiserTargetFilter
+    driver: advertiser_target
+
+  - name: PlatformFilter
+    driver: platform
+    options:
+      strategy: zm
+      action: filter
+
+  - name: PlatformPostFilter
+    driver: platform
+    options:
+      strategy: zm
+      action: post_filter
+
+  - name: PlatformBudgetFilter
+    driver: platform
+    options:
+      strategy: zm
+      action: budget_filter
+
+  - name: PlatformAdjustFilter
+    driver: platform
+    options:
+      strategy: zm
+      action: adjust_filter
+
+  - name: AgentFilter
+    driver: agent
+
+  - name: UniqFilter
+    driver: uniq
+
+  - name: BudgetLackFilter
+    driver: budget_lack
+
+  - name: ECPMFilter
+    driver: ecpm_low
+    options:
+      ecpmkv: ECPMCacheKV
+
+  - name: PCtCvrFilter
+    driver: pctcvr_low
+    options:
+      pctcvrkv: PCtCvrCacheKV
+
+  - name: PluginRelationFilter
+    driver: plugin_relation
+
+  - name: PluginDomainFilter
+    driver: plugin_domain
+
+  - name: PluginClickFilter
+    driver: plugin_click
+    options:
+      pluginClickRate: { 13: 1, 19: 2, 2: 0, 3: 0, 4: 0, 5: 0, 8: 2, 9: 1 }
+
+  - name: CtrThresholdFilter
+    driver: ctr_threshold
+    options:
+      # 内容位ctr门槛，当前值为修改配置时近7天曝光内容的pctr均值
+      posThreshold: {}
+
+  - name: MaterialAuditFilter
+    driver: material_audit
+
+  - name: BidBoostFilter
+    driver: bid_boost
+
+  - name: PluginChannel # 只开启部分渠道投放插件外投
+    driver: plugin_channel
+
+  - name: UserClickContentFilter
+    driver: click_content
+
+  - name: UserPluginFilter
+    driver: user_plugin
+
+  - name: CreativeOpenPluginFilter
+    driver: creative_open_plugin
+
+  - name: RtaAdvertiserFilter
+    driver: rta_advertiser
+    options:
+      rtaConfigCache: rtaConfigKV
+
+globalFeature:
+  # DMP特征
+  - name: DmpFeature
+    driver: dmp
+    options:
+      dmpKV: DmpCacheKV
+
+  - name: CrowdFeature
+    driver: crowd
+    options:
+      crowdKV: CrowdCacheKV
+
+  - name: UserTagFeature
+    driver: user-tag
+    options:
+      userTagKV: UserTagCacheKV
+
+  # 实验，全局只能配置一个
+  - name: ExperimentLogic
+    driver: abtest
+    options:
+      experiments:
+        # scene: 实验场景
+        # name: 实验名称
+        - scene: zhimeng_client_domain
+          name: zl_strategy
+
+  # 渠道平均ecpc lambda
+  - name: ChannelAvgLambda
+    driver: channel-avg-lambda
+    options:
+      contentPredictScoreKV: ContentPredictScoreCacheKV
+      lambdaRatio: 0.75
+
+  # 用户特征
+  - name: UserFeature
+    driver: user-feature
+    options:
+      userFeatureKV: UserFeatureCacheKV
+
+  # 用户行为特征
+  - name: UserActionStats
+    driver: action-stats
+    options:
+      actionStatsKV: ActionStatsCacheKV
+
+  # 用户作弊特征
+  - name: UserSpamFeature
+    driver: user-spam-action-stats
+    options:
+      userSpamActionStatsKV: UserSpamActionStatsCacheKV
+
+  # 最近浏览内容
+  - name: RecentlyViewedContent
+    driver: last-contents
+    options:
+      lastContentsKV: LastContentsCacheKV
+
+  # 设备行为特征
+  - name: DeviceActionStats
+    driver: device-action-stats
+    options:
+      deviceActionStatsKV: DeviceActionStatsCacheKV
+
+  # 设备渠道行为特征
+  - name: DeviceChannelActionStats
+    driver: device-channel-action-stats
+    options:
+      deviceChannelActionStatsKV: DeviceChannelActionStatsCacheKV
+
+  # 初始 alpha beta
+  - name: InitialAlphaBeta
+    driver: material-alpha-beta # 初始 alpha beta
+    options:
+      redis: pacing-cache
+
+  # 记录请求日志
+  - name: RequestLog
+    driver: request-log
+    options:
+      kafka: zplus_log
+
+  # 规范请求日志
+  - name: StRequestLog
+    driver: st-request-log
+    options:
+      kafka: zplus_log
+
+  # 插件外投，用户行为
+  - name: UserActForPlugin
+    driver: user-click-content
+    options:
+      userClickContentKV: UserClickContentCacheKV
+      userClickPluginKV: UserClickPluginCacheKV
+      userConvPluginKV: UserConvPluginCacheKV
+
+itemsFeature:
+  - name: MaterialGroupFeature
+    driver: material-group # 素材组
+    options:
+      materialGroupKV: MaterialGroupCacheKV
+      auditMaterialGroupKV: AuditMaterialGroupCacheKV # 送审素材组
+      noArticleImageChannels: { 1375: {}, 1347: {}, 1303: {} }
+
+  - name: MaterialStatsFeature
+    driver: material-stats # 素材行为数据（曝光、点击等）
+    options:
+      redis: pacing-cache
+      materialStatsKV: MaterialStatsCacheKV
+
+  - name: ContentScoreFeature
+    driver: content-score # 内容分
+    options:
+      contentScoreKV: ContentScoreCacheKV
+
+  - name: CustFeature
+    driver: cust
+    options:
+      custKV: CustCacheKV
+
+  - name: ContentStatsFeature
+    driver: content-stats # 内容行为数据（曝光、点击等）
+    options:
+      contentStatsKV: ContentStatsCacheKV
+
+  - name: ContentFeature
+    driver: content-feature
+    options:
+      contentFeatureKV: ContentFeatureCacheKV
+
+  - name: ExpectedCPAFeature
+    driver: expected-cpa # 预期cpa
+    options:
+      cpaKV: CpaCacheKV
+
+  - name: ContentPredictScoreFeature
+    driver: content-predict-score
+    options:
+      contentPredictScoreKV: ContentPredictScoreCacheKV
+
+  - name: CreativeTodayStatsFeature
+    driver: creative-today-stats
+    options:
+      maxJfb: 0.999  # 最大计费比
+      creativeTodayStatsKV: CreativeTodayStatsCacheKV
+
+  - name: CreativeBudgetFactorFeature
+    driver: creative-bf
+    options:
+      creativeBudgetFactorKV: CreativeBudgetFactorCacheKV
+
+  - name: MaterialRank # 素材排序&选择
+    driver: thompson-sampling # depend on material-group, material-stats, material-dis-meta
+    options:
+
+  - name: BmmoeKDPredictor
+    driver: predictor
+    options:
+      predictor: zpredictor-ad-zlg-rank-exp3
+      model: bmmoe_kd # 模型名称，与 target 对应，请勿修改
+      timeout: 30ms
+
+  # bmmoe_one_bias 的分页预测器
+  - name: BmmoeKDCtrPaginationPredictor
+    driver: paginator
+    options:
+      source: BmmoeKDPredictor
+      pageSize: 50 # 每页数量
+
+  - name: BmmoeCvrPredictor
+    driver: cvr-predictor
+    options:
+      predictor: zpredictor-ad-zlg-rank-exp2
+      model: bmmoe # 模型名称，与 target 对应，请勿修改
+      timeout: 30ms
+
+  # bmmoe_one_bias 的分页预测器
+  - name: BmmoeCvrPaginationPredictor
+    driver: paginator
+    options:
+      source: BmmoeCvrPredictor
+      pageSize: 50 # 每页数量
+
+  - name: CreativeStatsFeature
+    driver: creative-stats # 创意行为数据（曝光、点击等）
+    options:
+      creativeStatsKV: CreativeStatsCacheKV
+
+  # 特征日志
+  - name: FeatureLogger1
+    driver: feature-logger
+    options:
+      sampleSize: 45 # 采样大小，当前固定采样前120个 items 的特征
+      featureSetKV: FeatureSetRedisKV1
+
+  - name: FeatureLogger2
+    driver: feature-logger
+    options:
+      sampleSize: 45
+      featureSetKV: FeatureSetRedisKV2
+
+  - name: FeatureLogger3
+    driver: feature-logger
+    options:
+      sampleSize: 45
+      featureSetKV: FeatureSetRedisKV3
+
+  # 三个 logger 的负载均衡器
+  - name: FeatureLoggerBalancer
+    driver: logger-balancer
+    options:
+      splitPercent: 33
+      logger1: FeatureLogger1
+      logger2: FeatureLogger2
+      logger3: FeatureLogger3
+
+  - name: Billing
+    driver: bonus-bulling # 计费
+    options:
+      mysql: index
+      reloadInterval: 1m # 重新加载间隔
+
+  - name: BidOffline
+    driver: zplus-bid-offline
+
+  - name: Discount
+    driver: discount
+
+  - name: Ecpc
+    driver: ecpc
+    options:
+      contentPredictScoreKV: ContentPredictScoreRedisKV
+      upperBounder: 1.2
+      lowerBounder: 0.9
+      pctrExpo: 5.0
+      pfrExpo: 5.0
+      shouldNormal: true
+
+  - name: CreativeBidBoostFeature
+    driver: creative-bid-boost
+    options:
+      creativeBidBoostKV: CreativeBidBoostCacheKV
+      defaultBidBoost: 6.0
+
+  - name: CreativeDeepFeature
+    driver: creative-deep
+    options:
+      creativeDeepKV: CreativeDeepCacheKV
+      creativeDeepUserKV: CreativeDeepUserCacheKV
+
+  - name: BidBoost
+    driver: bid-boost
+    options:
+      upperBounder: 15.0
+      lowerBounder: 3.0
+      pctrExpo: 5.0
+      pcvrExpo: 5.0
+      pDeepUserExpo: 5.0
+      pDeepExpo: 5.0
+
+  - name: CreativeOpenPluginFeature
+    driver: creative-open-plugin
+    options:
+      creativeOpenPluginKV: CreativeOpenPluginCacheKV
+
+  # 插件外投，获取订单插件ID
+  - name: CreativePluginFeature
+    driver: creative-plugin
+    options:
+      creativePluginKV: CreativePluginCacheKV
+
+  - name: PluginActFeature
+    driver: plugin-act
+    options:
+      pluginActKV: PluginActCacheKV
+
+  - name: PluginRank # 插件排序&选择
+    driver: plugin-ranker
+    options:
+
+  - name: PluginMaterialFeature
+    driver: plugin-material
+    options:
+      pluginMatKV: PluginMatCacheKV
+
+  - name: PluginPrerollBid
+    driver: plugin-preroll-bid
+
+  - name: PosBisBoost
+    driver: bid-boost-plugin
+    options:
+      # 内容位bidBoost系数，仅作用于插件外投订单
+      posBidBoost: { "130901": 2.0, "130335": 2.0, "130343": 2.0 }
+
+itemsProcessor:
+  - name: Fill
+    driver: fill # 填充
+    options:
+      kafka: zplus_log
+      track:
+        trackURL: https://sugar.zhihu.com/ad-track/zplus_log?
+        haproxy: http://proxy-ad-track-zplus:10000/ad-track/zplus_log?
+        bidHaproxy: http://proxy-ad-track-zplus-bid:10000/ad-track/zplus/bid?
+        callbackURL: https://sugar.zhihu.com/ad-track/zplus_callback
+        plutusCallbackURL: https://sugar.zhihu.com/plutus_adreaper_callback?
+        xor:
+          pubKey: kE9J8CZ@N%Rg1PL0
+          crcLen: 8
+
+  - name: DeliverLog
+    driver: deliver-log
+    options:
+      kafka: zplus_log
+      virtualZone: false # 虚拟广告位: 泛搜索场景的收入计入虚拟广告位
+
+  - name: CreativeBid
+    driver: creative-bid
+
+rank:
+  - name: RoughlyRank # 粗排
+    driver: roughly
+    options:
+      max: 150 # 最大返回数
+      whitelistMax: 50 # 白名单最大返回数
+      whitelistExtra: true # 白名单是否作为额外返回
+
+  - name: OCPCRank # ocpc 排序
+    driver: ocpcrank
+
+rtaConfigKV:
+  - name: rtaConfigKV
+    driver: default
+    options:
+      mysql: index
+      interval: 5m
+
+stage:
+  - name: InitStage
+    execMode: concurrent # 并发执行
+    logics:
+      # 1 LogicType_Init
+      - { logicType: 1, name: ExperimentLogic }
+
+  - name: GlobalFeatureStage
+    execMode: concurrent # 并发执行
+    logics:
+      # 1 LogicType_GlobalFeature
+      - { logicType: 1, name: UserFeature }
+      - { logicType: 1, name: DmpFeature }
+      - { logicType: 1, name: CrowdFeature }
+      - { logicType: 1, name: UserTagFeature }
+      - { logicType: 1, name: UserActionStats }
+      - { logicType: 1, name: InitialAlphaBeta }
+      - { logicType: 1, name: UserSpamFeature }
+      - { logicType: 1, name: RecentlyViewedContent }
+      - { logicType: 1, name: DeviceActionStats }
+      - { logicType: 1, name: DeviceChannelActionStats }
+      - { logicType: 1, name: ChannelAvgLambda }
+      - { logicType: 1, name: StRequestLog }
+      - { logicType: 1, name: UserActForPlugin }
+
+  - name: RecallStage
+    execMode: concurrent # 并发执行
+    logics:
+      # 11 LogicType_Recall
+      - { logicType: 11, name: AllRecaller }
+      - { logicType: 11, name: LowBudgetRecaller }
+      - { logicType: 11, name: WhiteListRecaller }
+      - { logicType: 11, name: BidBoostRecaller }
+      # - { logicType: 11, name: MockRecaller }
+
+  - name: MergeStage
+    execMode: sequential # 串行执行
+    logics:
+      # 9 LogicType_Merger
+      - { logicType: 9, name: AllMerger }
+
+  - name: FilterStage
+    execMode: sequential # 串行执行
+    logics:
+      - { logicType: 6, name: AdvertiserTargetFilter }
+      # 6 LogicType_ItemsFilter
+      - { logicType: 6, name: PlatformFilter }
+      # - { logicType: 6, name: ValidFilter, blacklist: { zl_strategy: [1] } }
+      # - { logicType: 6, name: MinBidFilter, blacklist: { zl_strategy: [1] }  }
+      - { logicType: 6, name: AdvertiserFilter }
+      - { logicType: 6, name: ChannelLimitFilter }
+      - { logicType: 6, name: RtaAdvertiserFilter }
+      # - { logicType: 6, name: AgentFilter, blacklist: { zl_strategy: [1] }  }
+      - { logicType: 6, name: PluginRelationFilter }
+      - { logicType: 6, name: PluginDomainFilter }
+      - { logicType: 6, name: MediaTypeFilter }
+      - { logicType: 6, name: OSFilter }
+      - { logicType: 6, name: AgeFilter }
+      - { logicType: 6, name: GenderFilter }
+      - { logicType: 6, name: TimeFilter }
+      - { logicType: 6, name: OrientationCrowdFilter }
+      - { logicType: 6, name: ExcludeCrowdFilter }
+      - { logicType: 6, name: LocationFilter }
+      - { logicType: 6, name: PluginChannel }
+      - { logicType: 6, name: UserClickContentFilter }
+
+  - name: BudgetFilterStage
+    execMode: sequential # 串行执行
+    logics:
+      # 6 LogicType_ItemsFilter
+      - { logicType: 6, name: BudgetFilter }
+      # - { logicType: 6, name: BudgetFilter, blacklist: { zl_strategy: [1] } }
+      # - { logicType: 6, name: PlatformBudgetFilter, whitelist: { zl_strategy: [1] } }
+      # - { logicType: 6, name: ECPMFilter }
+
+  - name: RoughlyRankStage # 粗排
+    execMode: sequential # 串行执行
+    logics:
+      # 10 LogicType_Rank
+      - { logicType: 10, name: RoughlyRank }
+
+  - name: FeatureStage
+    execMode: concurrent # 并发执行
+    logics:
+      # 7 LogicType_ItemsFeature
+      - { logicType: 7, name: MaterialGroupFeature }
+      - { logicType: 7, name: MaterialStatsFeature }
+      - { logicType: 7, name: ContentScoreFeature }
+      - { logicType: 7, name: ContentStatsFeature }
+      - { logicType: 7, name: ContentFeature }
+      - { logicType: 7, name: ExpectedCPAFeature }
+      - { logicType: 7, name: CreativeStatsFeature }
+      - { logicType: 7, name: CustFeature }
+      - { logicType: 7, name: ContentPredictScoreFeature }
+      - { logicType: 7, name: CreativeTodayStatsFeature }
+      - { logicType: 7, name: CreativeBudgetFactorFeature }
+      - { logicType: 7, name: CreativeBidBoostFeature }
+      - { logicType: 7, name: CreativeDeepFeature }
+      - { logicType: 7, name: CreativeOpenPluginFeature }
+      - { logicType: 7, name: CreativePluginFeature }
+
+  - name: PostFilterStage
+    execMode: sequential # 串行执行
+    logics:
+      # 6 LogicType_ItemsFilter
+      - { logicType: 6, name: UserPluginFilter }
+      - { logicType: 6, name: CreativeOpenPluginFilter }
+      - { logicType: 6, name: MaterialAuditFilter }
+      # - { logicType: 6, name: BidBoostFilter, blacklist: { zl_strategy: [1] }  }
+      - { logicType: 6, name: PlatformPostFilter }
+      - { logicType: 6, name: PluginClickFilter }
+
+  - name: PluginChosenStage
+    execMode: sequential
+    logics:
+      - { logicType: 7, name: PluginActFeature }
+      - { logicType: 7, name: PluginRank }
+      - { logicType: 7, name: PluginMaterialFeature }
+
+  - name: PreRankStage # 请求精排服务，排序前置工作
+    execMode: concurrent # 并发执行
+    logics:
+      # 10 LogicType_ItemsFeature
+      - { logicType: 7, name: MaterialRank }
+      - { logicType: 7, name: BmmoeKDCtrPaginationPredictor }
+      - { logicType: 7, name: BmmoeCvrPaginationPredictor }
+
+  - name: ThredholdFilterStage # 根据精排预估分后过滤
+    execMode: sequential
+    logics:
+      # 6 LogicType_ItemsFilter
+      # - { logicType: 6, name: CtrThresholdFilter }
+      - { logicType: 6, name: PCtCvrFilter }
+
+  - name: BidStage # 获取出价
+    execMode: concurrent # 并发执行
+    logics:
+      # LogicType_Rank
+      - { logicType: 7, name: BidOffline }
+      - { logicType: 7, name: Discount }
+      - { logicType: 7, name: Ecpc }
+
+  - name: CreativeBidStage # 计算订单出价
+    execMode: sequential # 串行执行
+    logics:
+      - { logicType: 7, name: PluginPrerollBid }
+      # 8 LogicType_ItemsProcessor
+      - { logicType: 8, name: CreativeBid }
+
+  - name: UniqFilterStage
+    execMode: sequential # 串行执行
+    logics:
+      # 6 LogicType_ItemsFilter
+      - { logicType: 6, name: UniqFilter }
+
+  - name: RankStage
+    execMode: sequential # 串行执行
+    logics:
+      # 10 LogicType_Rank
+      - { logicType: 10, name: OCPCRank }
+
+  - name: BillingStage
+    execMode: sequential
+    logics:
+      # 8 LogicType_ItemsProcessor
+      - { logicType: 7, name: Billing }
+
+  - name: AdjustFilterStage
+    execMode: sequential # 串行执行
+    logics:
+      # 6 LogicType_ItemsFilter
+      # - { logicType: 6, name: BudgetLackFilter, blacklist: { zl_strategy: [1] }  }
+      - { logicType: 6, name: PlatformAdjustFilter }
+      # - { logicType: 6, name: ECPMFilter }
+
+  - name: ReRankStage # 通过修改ECPM的方式影响知盟引擎重排
+    execMode: sequential
+    logics:
+      # LogicType_ItemsFeature
+      # - { logicType: 7, name: BidBoost }
+      - { logicType: 7, name: PosBisBoost }
+
+  - name: FillStage
+    execMode: sequential
+    logics:
+      # 8 LogicType_ItemsProcessor
+      - { logicType: 8, name: Fill }
+      - { logicType: 8, name: DeliverLog }
+
+  - name: LogStage
+    execMode: sequential # 最后一个 stage 必须是串行执行
+    logics:
+      - { logicType: 7, name: FeatureLoggerBalancer, async: true } # 特征日志，在返回结果前执行
+
+pipeline:
+  - name: OdysseusPipeline
+    timeout: 1m
+    stages:
+      - InitStage
+      - GlobalFeatureStage
+      - RecallStage
+      - MergeStage
+      - FilterStage
+      - BudgetFilterStage
+      - RoughlyRankStage # pre rank must before get items' features
+      - FeatureStage # 获取特征，用于请求精排服务
+      - PostFilterStage # 依赖特征的过滤
+      - PluginChosenStage
+      - PreRankStage # 请求精排服务，排序前置工作
+      - ThredholdFilterStage
+      - BidStage
+      - CreativeBidStage
+      - UniqFilterStage
+      - RankStage
+      - BillingStage
+      - AdjustFilterStage
+      - ReRankStage
+      - LogStage # 记录日志
+      - FillStage # !!!最后一个 stage 必须是串行执行 && 最后一个 logic 必须是能返回 items 的 logic
+
+odysseus:
+  name: Odysseus
+  driver: v1
+  options:
+    pipeline: OdysseusPipeline

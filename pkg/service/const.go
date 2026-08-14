@@ -1,0 +1,43 @@
+package service
+
+const (
+	deliverxDataKey      = "deliverx_data"
+	hasPlantTreeKey      = "has_plant_tree"
+	xSugarKey            = "sugar"
+	xAppZaKey            = "app_za"
+	networkTypeKey       = "network_type"
+	clientVersionKey     = "client_version"
+	referKey             = "refer"
+	platformKey          = "platform"
+	zaRequestIDKey       = "za_request_id"
+	externalSourceKey    = "external_source"
+	internalSourceKey    = "internal_source"
+	uaKey                = "ua"
+	topicListKey         = "topic_list"
+	timeStampKey         = "time_stamp"
+	isCostKey            = "is_cost"
+	adZoneIDKey          = "ad_zone_id"
+	currencyKey          = "currency"
+	searchWordBayesL1Key = "search_word_bayes_l1"
+	uuidKey              = "uuid"
+	requestActionTypeKey = "request_action_type"
+	channelKey           = "channel"
+	expNameKey           = "exp_name"
+	thirdUserIDKey       = "third_user_id"
+	thirdAppNameKey      = "third_app_name"
+	thirdZoneIDKey       = "third_zone_id"
+)
+
+const (
+	ActionTypeImpression string = "impression"
+	ActionTypeView       string = "view"
+	ActionTypeviewX      string = "view_x"
+	ActionTypeClick      string = "click"
+	ActionTypeConversion string = "conversion"
+	ActionTypeDeliverX   string = "deliver_x"
+	ActionTypeClose      string = "close"
+	ActionTypeFeedInfo   string = "feed_info"
+	ActionTypeDeliver    string = "deliver"
+	ActionTypeSecDeliver string = "sdeliver"
+	ActionTypeRequest    string = "request"
+)

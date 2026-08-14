@@ -1,0 +1,222 @@
+creativeKV:
+  - name: ct
+    driver: map
+    options:
+      redis: zplusRedis
+      key: index:inverted:processing:ct
+      hotkey: index:inverted:processing:hot:ct
+      prefix: "index:forward:"
+      interval: 10m
+
+lbCreativeKV:
+  - name: lbct
+    driver: map
+    options:
+      redis: zplusRedis
+      key: ad-babel:zmlowbudget:list
+      hotkey: ad-babel:zmlowbudget:list
+      prefix: "ad-babel:zmlowbudget:"
+      interval: 10m
+      pubsub: lowBudget
+
+promotionKV:
+  - name: pt
+    driver: map
+    options:
+      redis: zplusRedis
+      key: index:inverted:processing:pt
+      hotkey: index:inverted:processing:hot:pt
+      prefix: "index:forward:"
+      interval: 10m
+      pubsub: budget
+
+contentKV:
+  - name: content
+    driver: map
+    options:
+      redis: zplusRedis
+      key: index:inverted:processing:content
+      hotkey: index:inverted:processing:hot:content
+      prefix: "index:inverted:"
+      interval: 10m
+
+materialGroupKV:
+  - name: MaterialGroupRedisKV
+    driver: redis
+    options:
+      redis: zl_content_info_redis
+
+  - name: MaterialGroupSingleFlightKV
+    driver: single-flight
+    options:
+      source: MaterialGroupRedisKV
+
+  - name: MaterialGroupCacheKV
+    driver: cache
+    options:
+      source: MaterialGroupSingleFlightKV
+      cache:
+        policy: lru
+        capacity: 65536 # 2^16
+        ttl: 5m
+        smoothExp: true
+
+  - name: AuditMaterialGroupRedisKV
+    driver: redis-audit
+    options:
+      redis: zl_content_info_redis
+
+  - name: AuditMaterialGroupSingleFlightKV
+    driver: single-flight
+    options:
+      source: AuditMaterialGroupRedisKV
+
+  - name: AuditMaterialGroupCacheKV
+    driver: cache
+    options:
+      source: AuditMaterialGroupSingleFlightKV
+      cache:
+        policy: lru
+        capacity: 65536 # 2^16
+        ttl: 5m
+        smoothExp: true
+
+materialStatsKV:
+  - name: MaterialStatsRedisKV
+    driver: redis
+    options:
+      redis: pacing-cache
+
+  - name: MaterialStatsSingleFlightKV
+    driver: single-flight
+    options:
+      source: MaterialStatsRedisKV
+
+  - name: MaterialStatsCacheKV
+    driver: cache
+    options:
+      source: MaterialStatsSingleFlightKV
+      cache:
+        policy: lfu
+        capacity: 65536 # 2^16
+        ttl: 1h
+        smoothExp: true
+
+recall:
+  - name: RequestRecaller
+    driver: request
+
+merger:
+  - name: FixedMerger # 全量合并
+    driver: fixed
+
+itemsFilter:  
+  - name: BidBoostFilter
+    driver: bid_boost
+
+itemsFeature:
+  - name: MaterialGroupFeature
+    driver: material-group # 素材组
+    options:
+      materialGroupKV: MaterialGroupCacheKV
+      auditMaterialGroupKV: AuditMaterialGroupCacheKV # 送审素材组
+      noArticleImageChannels: { 1375: {}, 1347: {}, 1303: {} }
+
+  - name: MaterialStatsFeature
+    driver: material-stats # 素材行为数据（曝光、点击等）
+    options:
+      redis: pacing-cache
+      materialStatsKV: MaterialStatsCacheKV
+
+  - name: MaterialRank # 素材排序&选择
+    driver: thompson-sampling # depend on material-group, material-stats, material-dis-meta
+    options:
+
+  - name: FirstBilling
+    driver: first-billing # 计费
+    options:
+      mysql: index
+      reloadInterval: 1m # 重新加载间隔
+
+
+itemsProcessor:
+  - name: Fill
+    driver: fill # 填充
+    options:
+      kafka: zplus_log
+      track:
+        trackURL: https://sugar.zhihu.com/ad-track/zplus_log?
+        haproxy: http://proxy-ad-track-zplus:10000/ad-track/zplus_log?
+        bidHaproxy: http://proxy-ad-track-zplus-bid:10000/ad-track/zplus/bid?
+        callbackURL: https://sugar.zhihu.com/ad-track/zplus_callback
+        plutusCallbackURL: https://sugar.zhihu.com/plutus_adreaper_callback?
+        xor:
+          pubKey: kE9J8CZ@N%Rg1PL0
+          crcLen: 8
+      dev: true
+
+rank:
+  - name: SearchRank
+    driver: search
+
+stage:
+  - name: RecallStage
+    execMode: concurrent # 并发执行
+    logics:
+      # 11 LogicType_Recall
+      - { logicType: 11, name: RequestRecaller }
+
+  - name: MergeStage
+    execMode: sequential # 串行执行
+    logics:
+      # 9 LogicType_Merger
+      - { logicType: 9, name: FixedMerger }
+
+  - name: FeatureStage
+    execMode: concurrent # 并发执行
+    logics:
+      # 7 LogicType_ItemsFeature
+      - { logicType: 7, name: MaterialGroupFeature }
+      - { logicType: 7, name: MaterialStatsFeature }
+
+  - name: PreRankStage # 请求精排服务，排序前置工作
+    execMode: concurrent # 并发执行
+    logics:
+      # 10 LogicType_ItemsFeature
+      - { logicType: 7, name: MaterialRank }
+
+  - name: RankStage
+    execMode: sequential # 串行执行
+    logics:
+      # 10 LogicType_Rank
+      - { logicType: 10, name: SearchRank }
+
+  - name: BillingStage
+    execMode: sequential
+    logics:
+      # 8 LogicType_ItemsProcessor
+      - { logicType: 7, name: FirstBilling }
+
+  - name: FillStage
+    execMode: sequential
+    logics:
+      # 8 LogicType_ItemsProcessor
+      - { logicType: 8, name: Fill }
+
+pipeline:
+  - name: OdysseusPipeline
+    timeout: 1m
+    stages:
+      - RecallStage
+      - MergeStage
+      - FeatureStage # 获取特征，用于请求精排服务
+      - PreRankStage # 请求精排服务，排序前置工作
+      - RankStage
+      - BillingStage
+      - FillStage # !!!最后一个 stage 必须是串行执行 && 最后一个 logic 必须是能返回 items 的 logic
+
+odysseus:
+  name: Odysseus
+  driver: v1
+  options:
+    pipeline: OdysseusPipeline

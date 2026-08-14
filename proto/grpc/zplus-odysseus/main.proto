@@ -1,0 +1,420 @@
+syntax = "proto3";
+
+// const string __VERSION__ = '0.0.4'
+
+package zplus_odysseus;
+
+option go_package = "/odysseus";
+option java_package = "com.zhihu.zplus.odysseus";
+option java_multiple_files = true;
+option java_generic_services = true;
+
+service OdysseusService {
+  // 知+内容分发 适用于推荐页/Next/搜索/知盟等（改版）
+  rpc GetPromotionContents(GetPromotionContentsRequest) returns (GetPromotionContentsResponse) {}
+}
+
+enum Source {
+  UNKNOWN_SOURCE = 0;
+  TOP_STORY = 1; // 首页
+  ANSWER_SOURCE = 2; // 回答
+  AD = 3; // 广告
+  SEARCH = 4; // 搜索
+  ZREC = 5; // 算法
+  ZOCA = 6; // 知盟
+  QUESTION_SOURCE = 7; // 提问
+  BRAND = 8; // 知荐
+  BILLBOARD = 9; // 热榜
+  BILLBOARD_HOT = 10; // 热榜-上升热点.
+  BILLBOARD_EVERYONE_SEEING = 11; // 热榜-带逛榜.
+  AD_QUESTION = 12; // 问题页效果知+混竞30号位
+  TOP_STORY_PC = 13; //  pc端广告位
+  TOP_STORY_M = 14; //  m端广告位
+}
+
+enum Zone {
+  UNKNOWN_ZONE = 0;
+  TS6 = 1; // 首页第六位
+  ANSWER2 = 2; // ANSWER 第二位
+  TS4 = 3; // 首页第4位 8号广告位
+  ANSWER_BOTTOM = 4; // 回答页底部广告位
+  SEARCH_ZONE = 5; // 搜索
+  RELATED_RECOMMEND = 6; // 相关推荐
+  QUESTION_ZONE = 7; // 问题页列表
+  ARTICLE_PAGE = 8; // 文章页
+  ZOCA_ZONE = 9; // 知盟
+  BRAND_ZONE = 10; // 知荐
+  VIDEO = 11; // 视频联播页
+  BILLBOARD3 = 12; // 热榜3号槽位
+  BILLBOARD8 = 13; // 热榜8号槽位
+  BILLBOARD20 = 14; // 热榜15号槽位
+  BILLBOARD25 = 15; // 热榜20号槽位
+  SEARCH_FIXED = 16; // 搜索固定位
+  BILLBOARDHOT = 17; // 热榜-上升热点.
+  BILLBOARDEVERYONESEEING = 18; // 热榜-带逛榜.
+  ADQUESTION = 19; // 问题页效果知+混竞30号位
+  TSPC = 20; // pc端广告位
+  TSM = 21; // m端广告位
+}
+
+enum Platform {
+  UNKNOWN_PLATFORM = 0;
+  DESKTOP_WEB = 1;
+  TABLET_WEB = 2;
+  MOBILE_WEB = 3;
+  ANDROID_PHONE = 4;
+  ANDROID_PAD = 5;
+  IPHONE = 6;
+  IPAD = 7;
+  WECHAT_APP = 8;
+  BAIDU_APP = 9;
+  DESKTOP_WIN = 10;
+  DESKTOP_MAC = 11;
+}
+
+enum ContentType {
+  UNKNOWN_CONTENT_TYPE = 0;
+  ANSWER = 1; // 回答
+  POST = 2; //文章
+  QUESTION = 3; // 提问
+  ZVIDEO = 4; // 视频实体
+}
+
+enum StrategyName {
+  STRATEGY0 = 0;
+  STRATEGY1 = 1;
+  STRATEGY2 = 2;
+  STRATEGY3 = 3;
+  STRATEGY4 = 4;
+  STRATEGY5 = 5;
+  STRATEGY6 = 6;
+  STRATEGY7 = 7;
+  STRATEGY8 = 8;
+  STRATEGY9 = 9;
+}
+
+enum SearchLevel {
+  UNKNOWN_SEARCH_LEVEL = 0;
+  FIRST = 1;
+  SECOND = 2;
+  THIRD = 3;
+  FOURTH = 4;
+  FIFTH = 5;
+}
+
+enum MsgCode {
+  SUCCESS = 0;
+}
+
+enum SearchRecallType {
+  HOT = 0;
+  EMBEDDING = 1;
+  TERM = 2;
+  FESTIVAL = 17; // 节日大促
+  NATURAL = 25; // 搜索自然召回
+}
+
+enum OcpxType {
+  NONE = 0;
+  OCPC = 1;
+}
+
+enum ContentTag {
+  UNKNOWN_TAG = 0;
+  PRODUCT = 1;
+  EXPERIENCE = 2;
+}
+
+enum TrafficSource {
+  UNKNOWN_TRAFFIC_SOURCE = 0;
+  INSTATION = 1;
+  OUTSTATION = 2;
+}
+
+message ContentInfo {
+  int64 content_id = 1;
+  ContentType content_type = 2;
+  double search_score = 3; // 搜索精排分
+  string dynamic_title_id = 4; // 动态标题 ID
+  int64 dynamic_id = 5; // 首页动态 ID
+}
+
+// 货币化排序相关系数
+// 排序 score = user_score * (cpml * metric_per_click + bid - penalty_price)^1.2
+message CurrencyRankInfo {
+  double user_score = 1; // 用户排序分值
+  double cpml = 2; // 收入损失比
+  double metric_per_click = 3; // 预期未下发的标的物损失
+  double penalty_price = 4; // 对于货币化价值的调整，暂时不用为 0
+  string extra = 5; // json串，便于扩展
+  double read_score = 6; // ctr 预估值
+  double read_score_thr = 7; // ctr 预估值阈值
+  double cpm_thr = 8; // ctr 预估值
+  double price = 9; // 货币化排序计费信息
+  double pow = 10; // 货币化排序公式幂值
+  double final_score = 11; // 首页排序分值
+  string rank_position = 12; // 首页排序位置
+}
+
+// 知+候选集信息
+message CandidateInfo {
+  string pv_id = 1; // 知+透传的唯一下发标识
+  string ct_id = 2; // 知+透传的ct标识
+  int64 content_id = 3;
+  ContentType content_type = 4;
+  CurrencyRankInfo currency_rank_info = 5; // 货币化排序字段信息
+  Zone zone = 6; // 内容召回源用于跨广告位排重避让等
+}
+
+// 首页请求知+商业价值信息
+message CurrencyParam {
+  string request_id = 1; // 首页请求id
+  repeated CandidateInfo candidates = 2; // 知+内容信息
+  int64 limit = 3; // 返回条目数，小于等于 0 时全部返回
+}
+
+message ZocaImpInfo {
+  string pos_id = 1;
+  string web_name = 2;
+  string web_domain = 3;
+  string app_name = 4;
+  int64 width = 6;
+  int64 height = 7;
+}
+
+message ZocaDeviceInfo {
+  int64 type = 1;
+  int64 os = 2;
+  int64 network = 3;
+  string brand = 4;
+  string model = 5;
+  int64 operator = 6;
+  string ip = 7;
+}
+
+// 知盟 transmission
+message ZocaTransmission {
+  string uid = 1; // 知盟用户 ID
+  string channel = 2;
+  ZocaDeviceInfo device = 3;
+  repeated ZocaImpInfo imp_info = 4;
+  repeated string keywords = 5;
+  repeated string interests = 6;
+  map<string, string> extra_info = 7;
+  int64 budget_level = 8; // 知盟预算控制，budget_level
+  repeated int64 media_type = 9; // 媒体类型
+}
+
+// transparent transmission 透传，非召回相关数据
+message Transmission {
+  int64 is_cost = 1; // 是否计费
+  ZocaTransmission zoca_transmission = 2;
+  double bid_discount_factor = 3;
+}
+
+message TagItem {
+  int32 id = 1;
+  double score = 2;
+}
+
+message VideoInfo {
+  int64 zvideo_id = 1;
+  repeated int64 topic_ids = 2;
+  repeated TagItem category_l1_v6 = 3;
+  repeated TagItem category_l2_v6 = 4;
+  repeated double ai_embedding = 5;
+}
+
+message NextVideo {
+  VideoInfo current_zvideo_info = 1;
+  repeated VideoInfo last_view_zvideos = 2;
+}
+
+message ArticleInfo {
+  int64 article_id = 1;
+  repeated int64 topic_ids = 3;
+  repeated TagItem category_l1_v6 = 4;
+  repeated TagItem category_l2_v6 = 5;
+  repeated double ai_embedding = 6;
+}
+
+message NextArticle {
+  ArticleInfo current_article_info = 1;
+}
+
+message GetPromotionContentsRequest {
+  int64 member_id = 1; // 用户
+  repeated int64 topic_ids = 2; // 用户关联topic
+  string request_id = 3; // 请求ID
+  Platform platform = 4; // 平台
+  string user_ip = 5; // 用户IP地址
+  string user_agent = 6; // headers 中 user-agent
+  string client_id = 7;
+  Zone zone = 8; // 区域
+  Source source = 9; // 来源
+  string area = 10; // 当前城市
+  string live_area = 11; // 居住地
+  map<string, string> header = 12; //http header info
+  int64 question_id = 13;
+  int64 answer_id = 14;
+  repeated ContentInfo loaded_queue = 15;
+  bytes user_profile = 16;
+  int64 period = 17;
+  string query = 18; // 搜索 query
+  repeated ContentInfo contents = 19; // 搜索召回内容
+  repeated int64 question_topic_ids = 20; // 问题相关 topic
+  string preview = 21; // 预览串
+  int64 limit = 22; // 获取条目数
+  CurrencyParam currency = 23; // 货币化（废）
+  int64 gender = 24; // 性别，0：女，1：男，2：未知
+  int64 age = 25; // 年龄
+  int64 article_id = 26; // 用户当前浏览的文章 id
+  repeated int64 industry_ids = 27; // 行业 id 列表
+  repeated int64 user_industry_ids = 28; // 用户行业 id 列表
+  repeated int64 forbidden_advertiser_ids = 29; // 禁用广告主 id 列表
+  Transmission transmission = 30; // 透传字段
+  repeated string forbidden_plugin_relation_ids = 31; // 禁用插件 id 列表
+  NextArticle next_article_info = 32;
+  NextVideo next_video_info = 33;
+  repeated double bert_embedding_64d = 34;
+  repeated double bert_embedding_128d = 35;
+  int64 start_index = 36; // 用户第 n 刷
+  string query_term = 37; // 搜索term召回json字符串
+  bool is_debug = 38; // 是否调试
+  string main_query_term = 39; // 搜索term主召回，修复召回池子
+  string search_fixed_request_id = 40; //搜索固定位请求id
+  string member_hash_id = 41; //上游透传member_hash_id
+  map<string, bool> user_crowds = 42; //用户人群包
+  string query_profile = 43; // 搜索：query profile，用于 term 召回请求 se-recall.
+  bytes feed_user_info = 44; // feed.userInfo
+  bytes feed_context_info = 45; // feed.ContextInfo
+  bool is_vip = 46; // 是否会员
+  bytes black_list = 47; // 黑名单 feed.blackList
+}
+
+// RespZocaTransmission 返回数据中 知盟透传字段.
+message RespZocaTransmission {
+  int64 material_group_id = 1; // 素材组id.
+  int64 title_id = 2; // 标题id.
+  int64 desc_id = 3; // 描述id.
+  int64 image_id = 4; // 图片id.
+  TrafficSource traffic_source = 5; // 流量类型 1 默认 2站外（知盟直投）
+}
+
+// RespTransmission 返回值中可直接透传的字段.
+message RespTransmission {
+  RespZocaTransmission resp_zoca_transmission = 1; // 知盟透传字段.
+}
+
+// DynamicTitleInfo 动态标题信息.
+message DynamicTitleInfo {
+  string dynamic_title_id = 1; // 当前内容的动态标题id.
+  string dynamic_title = 2; // 当前内容的动态标题描述.
+  string dt_content_id = 3; // 该动态标题所属内容的内容id.
+  string dt_content_type = 4; // 该动态标题所属内容的内容类型.
+  string dynamic_desc = 5; // 当前内容的动态摘要.
+  int64 dynamic_id = 6; // 首页动态ID.
+  repeated double bert_embedding = 7; // 新增：搜索动态标题的 embedding 特征.
+  bytes segment_result = 8; // 新增：搜索动态标题的分词结果.
+}
+
+message PromotionContent {
+  int64 content_id = 1;
+  ContentType content_type = 2;
+  // extra字段 json串
+  // '{
+  //     "id": 123993,
+  //     "style": "",
+  //     "template": "promotion",
+  //     "assigner_info": md5("advertiser_id=5&ad_id=3&campaign_id=1&creative_id=2&cost_type=0&cost=1&bid_price=5&ci=12345") #首页后端解析，塞入FeedAttachedInfo字段
+  //     "promotion_info": md5("advertiser_id=5&ad_id=3&campaign_id=1&creative_id=2&cost_type=0&cost=1&bid_price=5&ci=12345") #同assigner_info
+  //     "topstory_info": "request_id=1&pv_id=1&price=2&bid=3&pctr=4"
+  //     "parameters":"plugcb=https%3A%2F%2Fsugar.zhihu.com%2Fplutus_adreaper_callback%3Fcid%3D696221%26ccid%3D36",
+  //     "click_tracks": ["https://suger.zhihu.com/plutus_adreaper?id=123993&template=promotion&action=click"],
+  //     "deliver_tracks": ["https://suger.zhihu.com/plutus_adreaper?id=123993&template=promotion&action=deliver"],
+  //     "deliver_x_tracks": ["https://suger.zhihu.com/plutus_adreaper?id=123993&template=promotion&action=deliver_x"],
+  //     "close_tracks": ["https://suger.zhihu.com/plutus_adreaper?id=123993&template=promotion&action=close"],
+  //     "view_tracks": ["https://suger.zhihu.com/plutus_adreaper?id=123993&template=promotion&action=view"],
+  //     "view_x_tracks": ["https://suger.zhihu.com/plutus_adreaper?id=123993&template=promotion&action=view"],
+  //     "impression_tracks": ["https://suger.zhihu.com/plutus_adreaper?id=123993&template=promotion&action=impression"]
+  // }'
+  string extra = 3; //上游共用
+  map<string, double> strategy = 4; // 策略，map<策略名，策略值>
+  int64 group_id = 5;
+  string ad_extra = 6; //硬广流量附加信息
+  SearchLevel level = 7;
+  int64 bid_price = 8; // 广告出价
+  double avg_price = 9; // 广告位平均价格
+  double bid = 10; // 出价信息
+  double price = 11; // 计费信息
+  string pv_id = 12; // 唯一标识
+  int64 position = 13; // 排序位置标识
+  string ct_id = 14; // 内容对应ct:1
+  int64 priority = 15; // 优先级endpoint_track
+  int64 industry_id = 16; // 二级行业 id
+  int64 currency_subsidy = 17; // 货币化补贴
+  double ecpm = 18; // ecpm
+  string endpoint_track = 19; // 下游上报监控
+  int64 creative_id = 20; // 创意 id
+  string cross = 21; // 跨业务字段
+  string ctr_threshold = 22; // ctr 过滤阈值
+  string cpm_threshold = 23; // cpm 过滤阈值
+  double history_ctr = 24; // 历史ctr
+  SearchRecallType recall_type = 25; // 召回方式
+  double budget = 26; // 预算 = min(计划预算，账户预算）
+  OcpxType ocpx_type = 27; // ocpx 方式
+  double ocpx_price = 28; // ocpx 出价
+  double allowance = 29; // allowance 补贴系数
+  string user_group_tag = 30; // 用户分群标签
+  string adjson = 31; // 固定位强插json
+  int64 feed_control_type = 32; // 动态补贴档位
+  int64 advertiser_id = 33; // 广告主id.
+  int64 question_id = 34; // 若当前内容为回答类型，表示所属问题的id.
+  string content_token = 35; // 内容 token, 例如：499709829.
+  RespTransmission resp_transmission = 36; // 返回数据中，可直接透传的字段.
+  ContentTag content_tag = 37; // 内容标签
+  DynamicTitleInfo dynamic_title = 38; // 动态标题信息.
+  int64 ocpx_goal = 39; // ocpx 转化目标
+  double weighted_coef = 40; // 精排加权系数
+  bool is_video_answer = 41; // 视频回答类型
+  double relation_score = 42; // 相关性分数，目前仅用于 next.
+  double boot_factor = 43; // 起量出价系数
+  int64 boot_id = 44; // 一键起量批次ID
+  repeated string recall_type_name = 45; // 召回名称
+  int64 thumbnail_video_id = 46; // 视频回答的视频 id
+  int64 author_id = 47; // 作者 id
+  bytes author_profile = 48; // 作者特征信息(proto)
+  int32 commercial_similar_id = 49; // 内容的相似 id，从 content core 扩展字段中取，如此 id 相同则内容相似，需要过滤
+  repeated int32 topic_ids = 50; // 内容携带的话题信息
+  string sim_cluster_id = 51; // 高度雷同内容 clusterId
+  string parent_plain_content_id = 52; // 父文稿 id
+  int32 image_size = 53; // 图片数量
+  bytes content_info = 54; // meta 的内容特征，从特征平台获取(proto)
+  bytes feed_ranking_info = 55; // 精排打分信息, 必须要包含 finalScore 和 ranking_score，直接透传 feed_rank_rpc 接口的结果
+  double ctr = 56; // 精排ctr
+  double cvr = 57; // 精排cvr
+  double deep_cvr = 58; // 精排 深度转化cvr
+  bytes content_profile = 59; //  内容标签
+  string media_type = 60; // 媒体类型
+  double bid_weight = 61; // 精排 权重
+  double budget_factor = 62; // bf
+  int32 cost_type = 63;// 计费类型
+  bool is_preview = 64; // 是否预览
+  double cost_factor = 65;  // 计费折扣
+  int64  plugin_id = 66; //插件ID
+  string business_extra = 67; //  业务透传字段，联盟记录日志
+}
+
+// 附加字段
+message ResponseExtra {
+  int32 flow_code = 1; // 流量标识
+  map<string, string> flow_message = 2; // 其他附加信息
+  bytes feature_set = 3; // 请求 global-ranking 的精排特征。临时方案，后续 global-ranking 下线对商业内容特征的依赖后该字段下线
+}
+
+message GetPromotionContentsResponse {
+  MsgCode code = 1; // 编码
+  string msg = 2; // 调试
+  repeated PromotionContent contents = 3; // 内容列表
+  ResponseExtra extra = 4; // 附加参数
+}

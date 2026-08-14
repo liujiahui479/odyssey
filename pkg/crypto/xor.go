@@ -1,0 +1,51 @@
+package crypto
+
+import (
+	"bytes"
+	"crypto/md5"
+	"errors"
+)
+
+func XorEncrypt(origData, pubkey []byte, crcLen int) ([]byte, error) {
+	elen := len(pubkey)
+	result := make([]byte, len(origData))
+
+	for i, obyte := range origData {
+		ebyte := pubkey[i%elen]
+		result[i] = obyte ^ ebyte
+	}
+
+	sign := md5.New()
+	if _, err := sign.Write(origData); err != nil {
+		return nil, err
+	}
+	signmd5 := sign.Sum(nil)[0:crcLen]
+
+	result = append(result, signmd5...)
+
+	return result, nil
+}
+
+func XorDecrypt(cipherData, pubkey []byte, crcLen int) ([]byte, error) {
+	elen := len(pubkey)
+	clen := len(cipherData)
+	data := cipherData[:clen-crcLen]
+	crc := cipherData[clen-crcLen : clen]
+
+	for i := range data {
+		ebyte := pubkey[i%elen]
+		data[i] ^= ebyte
+	}
+
+	sign := md5.New()
+	if _, err := sign.Write(data); err != nil {
+		return nil, err
+	}
+	signmd5 := sign.Sum(nil)[0:crcLen]
+
+	if bytes.Equal(crc, signmd5) {
+		return data, nil
+	}
+
+	return nil, errors.New("crc error")
+}
